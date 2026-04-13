@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,11 +12,13 @@ import {
   KeyboardAvoidingView,
   Image,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const C = {
   bg: "#070f1e",
@@ -33,6 +35,8 @@ const C = {
   cyan: "#22d3ee",
   purple: "#a78bfa",
 };
+
+const STORAGE_KEY = "@installation_tickets_v1";
 
 type TabKey = "new" | "ongoing" | "done";
 type InstallType = "hotspot_indoor" | "hotspot_outdoor" | "broadband";
@@ -68,17 +72,25 @@ interface Ticket {
   date: string;
 }
 
-/* ─── helpers ─── */
-function typeInfo(type: InstallType) {
+function getTypeInfo(type: InstallType) {
   return INSTALL_TYPES.find((t) => t.key === type)!;
 }
 
-/* ─── State ─── */
-const useTickets = () => {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const add = (t: Ticket) => setTickets((prev) => [t, ...prev]);
-  return { tickets, add };
-};
+/* ─── AsyncStorage helpers ─── */
+async function loadTickets(): Promise<Ticket[]> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveTickets(tickets: Ticket[]) {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+  } catch {}
+}
 
 /* ─── Empty State ─── */
 function EmptyState({ tab }: { tab: TabKey }) {
@@ -102,13 +114,17 @@ function EmptyState({ tab }: { tab: TabKey }) {
 function TicketCard({ ticket }: { ticket: Ticket }) {
   const [pressed, setPressed] = useState(false);
   const sc = ticket.status === "new" ? C.cyan : ticket.status === "ongoing" ? C.warning : C.success;
-  const ti = typeInfo(ticket.type);
+  const ti = getTypeInfo(ticket.type);
   return (
     <TouchableOpacity
       activeOpacity={0.85}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      style={[styles.ticketCard, { backgroundColor: pressed ? C.surface : C.card, borderColor: sc + "44", transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={[styles.ticketCard, {
+        backgroundColor: pressed ? C.surface : C.card,
+        borderColor: sc + "44",
+        transform: [{ scale: pressed ? 0.98 : 1 }],
+      }]}
     >
       <View style={styles.ticketTop}>
         <View style={[styles.statusBadge, { backgroundColor: sc + "1a", borderColor: sc + "44" }]}>
@@ -187,7 +203,10 @@ function TypePickerSheet({ visible, onClose, onSelect }: {
                 key={item.key}
                 onPress={() => onSelect(item.key)}
                 activeOpacity={0.8}
-                style={[styles.typeRow, idx < INSTALL_TYPES.length - 1 && { borderBottomWidth: 1, borderBottomColor: C.border }]}
+                style={[
+                  styles.typeRow,
+                  idx < INSTALL_TYPES.length - 1 && { borderBottomWidth: 1, borderBottomColor: C.border },
+                ]}
               >
                 <Feather name="chevron-left" size={18} color={C.textDim} />
                 <View style={styles.typeRowText}>
@@ -230,42 +249,60 @@ function Field({ label, icon, value, onChange, placeholder, keyboardType, multil
         keyboardType={keyboardType ?? "default"}
         multiline={multiline}
         textAlign="right"
-        style={[styles.fieldInput, multiline && { height: 80, textAlignVertical: "top", paddingTop: 12 }]}
+        style={[
+          styles.fieldInput,
+          multiline && { height: 80, textAlignVertical: "top", paddingTop: 12 },
+        ]}
       />
     </View>
   );
 }
 
-/* ─── Image Picker Button ─── */
-function ImagePickerField({ imageUri, onPick }: { imageUri: string; onPick: (uri: string) => void }) {
-  async function pickFrom(source: "camera" | "gallery") {
-    let result;
-    const opts: ImagePicker.ImagePickerOptions = {
-      mediaTypes: ["images"],
-      quality: 0.8,
-      allowsEditing: true,
-      aspect: [4, 3],
-    };
-    if (source === "camera") {
+/* ─── Image Picker Field ─── */
+function ImagePickerField({ imageUri, onPick }: {
+  imageUri: string;
+  onPick: (uri: string) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+
+  async function openCamera() {
+    if (Platform.OS === "web") {
+      Alert.alert("تنبيه", "الكاميرا غير متاحة في المتصفح، استخدم المعرض");
+      return;
+    }
+    setLoading(true);
+    try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) { Alert.alert("تنبيه", "يجب السماح بالوصول للكاميرا"); return; }
-      result = await ImagePicker.launchCameraAsync(opts);
-    } else {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) { Alert.alert("تنبيه", "يجب السماح بالوصول للمعرض"); return; }
-      result = await ImagePicker.launchImageLibraryAsync(opts);
-    }
-    if (!result.canceled && result.assets[0]) {
-      onPick(result.assets[0].uri);
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        quality: 0.85,
+        allowsEditing: true,
+        aspect: [4, 3],
+      });
+      if (!result.canceled && result.assets[0]) onPick(result.assets[0].uri);
+    } finally {
+      setLoading(false);
     }
   }
 
-  function showPicker() {
-    Alert.alert("صورة الموقع", "اختر مصدر الصورة", [
-      { text: "الكاميرا", onPress: () => pickFrom("camera") },
-      { text: "المعرض", onPress: () => pickFrom("gallery") },
-      { text: "إلغاء", style: "cancel" },
-    ]);
+  async function openGallery() {
+    setLoading(true);
+    try {
+      if (Platform.OS !== "web") {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) { Alert.alert("تنبيه", "يجب السماح بالوصول للمعرض"); return; }
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.85,
+        allowsEditing: true,
+        aspect: [4, 3],
+      });
+      if (!result.canceled && result.assets[0]) onPick(result.assets[0].uri);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -274,34 +311,66 @@ function ImagePickerField({ imageUri, onPick }: { imageUri: string; onPick: (uri
         <Text style={styles.fieldLabel}>صورة الموقع</Text>
         <Feather name="camera" size={14} color={C.textDim} />
       </View>
-      <TouchableOpacity onPress={showPicker} style={styles.imagePicker} activeOpacity={0.8}>
-        {imageUri ? (
-          <>
-            <Image source={{ uri: imageUri }} style={styles.imagePreview} resizeMode="cover" />
-            <View style={styles.imageEditBadge}>
-              <Feather name="edit-2" size={13} color={C.text} />
-              <Text style={styles.imageEditText}>تغيير</Text>
-            </View>
-          </>
-        ) : (
-          <View style={styles.imagePickerEmpty}>
-            <View style={styles.imagePickerIcon}>
-              <Feather name="camera" size={26} color={C.textDim} />
-            </View>
-            <Text style={styles.imagePickerHint}>اضغط لإضافة صورة الموقع</Text>
-            <View style={styles.imagePickerBtns}>
-              <View style={styles.imagePickerBtn}>
-                <Feather name="image" size={14} color={C.blue} />
-                <Text style={[styles.imagePickerBtnText, { color: C.blue }]}>المعرض</Text>
-              </View>
-              <View style={[styles.imagePickerBtn, { backgroundColor: C.cyan + "1a" }]}>
-                <Feather name="camera" size={14} color={C.cyan} />
-                <Text style={[styles.imagePickerBtnText, { color: C.cyan }]}>الكاميرا</Text>
-              </View>
-            </View>
+
+      {/* Preview */}
+      {imageUri ? (
+        <View style={styles.imagePreviewWrap}>
+          <Image source={{ uri: imageUri }} style={styles.imagePreview} resizeMode="cover" />
+          <View style={styles.imageOverlay}>
+            <Text style={styles.imageOverlayText}>تم اختيار الصورة</Text>
           </View>
+        </View>
+      ) : (
+        <View style={styles.imageEmpty}>
+          {loading ? (
+            <ActivityIndicator color={C.cyan} size="large" />
+          ) : (
+            <Feather name="image" size={32} color={C.textDim} />
+          )}
+          <Text style={styles.imageEmptyText}>
+            {loading ? "جارٍ الفتح..." : "لم يتم اختيار صورة بعد"}
+          </Text>
+        </View>
+      )}
+
+      {/* Buttons — row */}
+      <View style={styles.imagePickerBtns}>
+        {Platform.OS !== "web" && (
+          <TouchableOpacity
+            onPress={openCamera}
+            disabled={loading}
+            style={[styles.imagePickerBtn, { backgroundColor: C.cyan + "18", borderColor: C.cyan + "44" }]}
+            activeOpacity={0.8}
+          >
+            <Feather name="camera" size={16} color={C.cyan} />
+            <Text style={[styles.imagePickerBtnText, { color: C.cyan }]}>الكاميرا</Text>
+          </TouchableOpacity>
         )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={openGallery}
+          disabled={loading}
+          style={[
+            styles.imagePickerBtn,
+            { backgroundColor: C.blue + "18", borderColor: C.blue + "44" },
+            Platform.OS === "web" && { flex: 1 },
+          ]}
+          activeOpacity={0.8}
+        >
+          <Feather name="image" size={16} color={C.blue} />
+          <Text style={[styles.imagePickerBtnText, { color: C.blue }]}>المعرض</Text>
+        </TouchableOpacity>
+
+        {imageUri ? (
+          <TouchableOpacity
+            onPress={() => onPick("")}
+            style={[styles.imagePickerBtn, { backgroundColor: C.danger + "18", borderColor: C.danger + "44" }]}
+            activeOpacity={0.8}
+          >
+            <Feather name="trash-2" size={16} color={C.danger} />
+            <Text style={[styles.imagePickerBtnText, { color: C.danger }]}>حذف</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -324,7 +393,7 @@ function FormSheet({ visible, type, onClose, onSave }: {
   const [imageUri, setImageUri] = useState("");
 
   if (!type) return null;
-  const ti = typeInfo(type);
+  const ti = getTypeInfo(type);
   const isOutdoor = type === "hotspot_outdoor";
 
   function reset() {
@@ -337,15 +406,14 @@ function FormSheet({ visible, type, onClose, onSave }: {
   function handleSave() {
     if (!isOutdoor && !client.trim()) { Alert.alert("تنبيه", "يرجى إدخال اسم العميل"); return; }
     if (!location.trim()) { Alert.alert("تنبيه", "يرجى إدخال وصف الموقع"); return; }
-
     onSave({
       type,
-      client: isOutdoor ? undefined : client,
-      phone: isOutdoor ? undefined : phone,
-      location,
-      subscription: isOutdoor ? undefined : subscription,
-      mapsLink: isOutdoor ? mapsLink : undefined,
-      imageUri: isOutdoor ? imageUri : undefined,
+      client: !isOutdoor ? client.trim() : undefined,
+      phone: !isOutdoor ? phone.trim() : undefined,
+      location: location.trim(),
+      subscription: !isOutdoor ? subscription.trim() : undefined,
+      mapsLink: isOutdoor ? mapsLink.trim() : undefined,
+      imageUri: isOutdoor && imageUri ? imageUri : undefined,
     });
     reset();
   }
@@ -356,8 +424,6 @@ function FormSheet({ visible, type, onClose, onSave }: {
         <Pressable style={styles.overlay} onPress={handleClose}>
           <Pressable style={[styles.formSheet, { paddingBottom: botPad + 8 }]}>
             <View style={styles.sheetHandle} />
-
-            {/* Header */}
             <View style={styles.sheetHeader}>
               <View style={styles.formTitleRow}>
                 <View style={[styles.formTitleIcon, { backgroundColor: ti.color + "1a" }]}>
@@ -370,10 +436,8 @@ function FormSheet({ visible, type, onClose, onSave }: {
               </TouchableOpacity>
             </View>
 
-            {/* Fields */}
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.formFields}>
-                {/* هوتسبوت داخلي / برودباند */}
                 {!isOutdoor && (
                   <>
                     <Field label="اسم العميل" icon="user" value={client} onChange={setClient} placeholder="أدخل اسم العميل" />
@@ -382,18 +446,15 @@ function FormSheet({ visible, type, onClose, onSave }: {
                     <Field label="قيمة الاشتراك" icon="credit-card" value={subscription} onChange={setSubscription} placeholder="0" keyboardType="numeric" />
                   </>
                 )}
-
-                {/* هوتسبوت خارجي */}
                 {isOutdoor && (
                   <>
                     <Field label="وصف الموقع" icon="map-pin" value={location} onChange={setLocation} placeholder="أدخل وصف الموقع" multiline />
-                    <Field label="رابط الموقع على خرائط جوجل" icon="navigation" value={mapsLink} onChange={setMapsLink} placeholder="https://maps.google.com/..." keyboardType="url" />
+                    <Field label="رابط خرائط جوجل" icon="navigation" value={mapsLink} onChange={setMapsLink} placeholder="https://maps.google.com/..." keyboardType="url" />
                     <ImagePickerField imageUri={imageUri} onPick={setImageUri} />
                   </>
                 )}
               </View>
 
-              {/* Save Button */}
               <TouchableOpacity
                 onPress={handleSave}
                 style={[styles.saveBtn, { backgroundColor: ti.color }]}
@@ -419,7 +480,16 @@ export default function InstallationScreen() {
   const [activeTab, setActiveTab] = useState<TabKey>("new");
   const [pickerVisible, setPickerVisible] = useState(false);
   const [formType, setFormType] = useState<InstallType | null>(null);
-  const { tickets, add } = useTickets();
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  /* تحميل التذاكر من التخزين المحلي عند الدخول */
+  useEffect(() => {
+    loadTickets().then((data) => {
+      setTickets(data);
+      setLoading(false);
+    });
+  }, []);
 
   const filtered = tickets.filter((t) => t.status === activeTab);
 
@@ -428,25 +498,34 @@ export default function InstallationScreen() {
     setTimeout(() => setFormType(type), 300);
   }
 
-  function handleSave(data: Omit<Ticket, "id" | "status" | "date">) {
+  async function handleSave(data: Omit<Ticket, "id" | "status" | "date">) {
     const now = new Date();
-    add({
+    const newTicket: Ticket = {
       ...data,
-      id: String(Date.now()).slice(-5),
+      id: String(Date.now()).slice(-6),
       status: "new",
       date: now.toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" }),
-    });
+    };
+    const updated = [newTicket, ...tickets];
+    setTickets(updated);
+    await saveTickets(updated);
     setFormType(null);
+    setActiveTab("new");
   }
 
   return (
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: C.border }]}>
-        <TouchableOpacity onPress={() => router.replace("/admin")} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <TouchableOpacity
+          onPress={() => router.replace("/admin")}
+          style={styles.backBtn}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
           <Feather name="arrow-right" size={20} color={C.textSub} />
           <Text style={styles.backLabel}>رئيسية</Text>
         </TouchableOpacity>
+
         <View style={styles.headerCenter}>
           <View style={styles.titleRow}>
             <Text style={styles.headerTitle}>التركيب</Text>
@@ -455,7 +534,11 @@ export default function InstallationScreen() {
             </View>
           </View>
         </View>
-        <TouchableOpacity onPress={() => setPickerVisible(true)} style={[styles.addBtn, { backgroundColor: C.cyan + "1a", borderColor: C.cyan + "44" }]}>
+
+        <TouchableOpacity
+          onPress={() => setPickerVisible(true)}
+          style={[styles.addBtn, { backgroundColor: C.cyan + "1a", borderColor: C.cyan + "44" }]}
+        >
           <Feather name="plus" size={22} color={C.cyan} />
         </TouchableOpacity>
       </View>
@@ -466,7 +549,11 @@ export default function InstallationScreen() {
           const active = activeTab === tab.key;
           const count = tickets.filter((t) => t.status === tab.key).length;
           return (
-            <TouchableOpacity key={tab.key} onPress={() => setActiveTab(tab.key)} style={[styles.tab, active && { borderBottomColor: C.cyan }]}>
+            <TouchableOpacity
+              key={tab.key}
+              onPress={() => setActiveTab(tab.key)}
+              style={[styles.tab, active && { borderBottomColor: C.cyan }]}
+            >
               <Text style={[styles.tabLabel, active && { color: C.cyan }]}>{tab.label}</Text>
               {count > 0 && (
                 <View style={[styles.tabBadge, { backgroundColor: C.cyan + "22" }]}>
@@ -479,22 +566,41 @@ export default function InstallationScreen() {
       </View>
 
       {/* Content */}
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: botPad + 24 }]} showsVerticalScrollIndicator={false}>
-        {filtered.length === 0 ? (
-          <EmptyState tab={activeTab} />
-        ) : (
-          filtered.map((t) => <TicketCard key={t.id} ticket={t} />)
-        )}
-      </ScrollView>
+      {loading ? (
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator color={C.cyan} size="large" />
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: botPad + 24 }]}
+          showsVerticalScrollIndicator={false}
+        >
+          {filtered.length === 0 ? (
+            <EmptyState tab={activeTab} />
+          ) : (
+            filtered.map((t) => <TicketCard key={t.id} ticket={t} />)
+          )}
+        </ScrollView>
+      )}
 
-      <TypePickerSheet visible={pickerVisible} onClose={() => setPickerVisible(false)} onSelect={handleTypeSelect} />
-      <FormSheet visible={!!formType} type={formType} onClose={() => setFormType(null)} onSave={handleSave} />
+      <TypePickerSheet
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onSelect={handleTypeSelect}
+      />
+      <FormSheet
+        visible={!!formType}
+        type={formType}
+        onClose={() => setFormType(null)}
+        onSave={handleSave}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
 
   header: { flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
   headerCenter: { flex: 1, alignItems: "center" },
@@ -547,12 +653,12 @@ const styles = StyleSheet.create({
   typeRowLabel: { fontFamily: "Cairo_700Bold", fontSize: 15, color: "#f1f5f9", textAlign: "right" },
   typeRowSub: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#475569", textAlign: "right", marginTop: 2 },
 
-  formSheet: { backgroundColor: "#0f1c2e", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "#1e3050", paddingTop: 12, paddingHorizontal: 16, maxHeight: "90%" },
+  formSheet: { backgroundColor: "#0f1c2e", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "#1e3050", paddingTop: 12, paddingHorizontal: 16, maxHeight: "92%" },
   formTitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
   formTitleIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   formFields: { gap: 14, marginBottom: 20 },
 
-  fieldWrap: { gap: 6 },
+  fieldWrap: { gap: 7 },
   fieldLabelRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
   fieldLabel: { fontFamily: "Cairo_700Bold", fontSize: 13, color: "#94a3b8", textAlign: "right", flex: 1 },
   fieldInput: {
@@ -568,16 +674,16 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  imagePicker: { borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#1e3050" },
-  imagePickerEmpty: { backgroundColor: "#131f33", padding: 20, alignItems: "center", gap: 10 },
-  imagePickerIcon: { width: 60, height: 60, borderRadius: 16, backgroundColor: "#0f1c2e", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#1e3050" },
-  imagePickerHint: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#475569" },
+  imageEmpty: { backgroundColor: "#131f33", borderRadius: 12, borderWidth: 1, borderColor: "#1e3050", paddingVertical: 24, alignItems: "center", gap: 8, marginBottom: 8 },
+  imageEmptyText: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#475569" },
+  imagePreviewWrap: { borderRadius: 12, overflow: "hidden", marginBottom: 8, position: "relative" },
+  imagePreview: { width: "100%", height: 170 },
+  imageOverlay: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "rgba(7,15,30,0.6)", paddingVertical: 6, alignItems: "center" },
+  imageOverlayText: { fontFamily: "Cairo_700Bold", fontSize: 12, color: "#10b981" },
+
   imagePickerBtns: { flexDirection: "row-reverse", gap: 10 },
-  imagePickerBtn: { flexDirection: "row-reverse", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: "#3b82f611" },
-  imagePickerBtnText: { fontFamily: "Cairo_700Bold", fontSize: 12 },
-  imagePreview: { width: "100%", height: 180 },
-  imageEditBadge: { position: "absolute", bottom: 10, left: 10, flexDirection: "row-reverse", alignItems: "center", gap: 5, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
-  imageEditText: { fontFamily: "Cairo_700Bold", fontSize: 12, color: "#f1f5f9" },
+  imagePickerBtn: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 11, borderRadius: 12, borderWidth: 1 },
+  imagePickerBtnText: { fontFamily: "Cairo_700Bold", fontSize: 13 },
 
   saveBtn: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14, marginBottom: 8 },
   saveBtnText: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#070f1e" },
