@@ -145,14 +145,6 @@ export default function AdminScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("ar-SA", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
   return (
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
@@ -176,26 +168,6 @@ export default function AdminScreen() {
         {/* يسار — أيقونة الشخص */}
         <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
           <Feather name="user" size={22} color={C.blue} />
-        </View>
-      </View>
-
-      {/* Status bar */}
-      <View style={[styles.statusBar, { backgroundColor: C.surface, borderBottomColor: C.border }]}>
-        <View style={styles.statusItem}>
-          <View style={[styles.statusDot, { backgroundColor: C.success }]} />
-          <Text style={styles.statusText}>الشبكة نشطة</Text>
-        </View>
-        <View style={styles.statusDivider} />
-        <View style={styles.statusItem}>
-          <Feather name="wifi" size={12} color={C.cyan} />
-          <Text style={[styles.statusText, { color: C.cyan, marginRight: 4 }]}>متصل</Text>
-        </View>
-        <View style={styles.statusDivider} />
-        <View style={styles.statusItem}>
-          <Feather name="clock" size={12} color={C.textDim} />
-          <Text style={[styles.statusText, { color: C.textDim, marginRight: 4 }]}>
-            {String(now.getHours()).padStart(2, "0")}:{String(now.getMinutes()).padStart(2, "0")}
-          </Text>
         </View>
       </View>
 
