@@ -24,6 +24,9 @@ const C = {
   warning: "#fbbf24",
   danger: "#f43f5e",
   cyan: "#22d3ee",
+  purple: "#a78bfa",
+  orange: "#f97316",
+  pink: "#ec4899",
 };
 
 interface DashCard {
@@ -32,19 +35,82 @@ interface DashCard {
   value: string;
   icon: keyof typeof Feather.glyphMap;
   color: string;
-  sub?: string;
+  sub: string;
 }
 
 const CARDS: DashCard[] = [
-  { id: "1", title: "إجمالي الأجهزة", value: "س", icon: "server", color: C.blue, sub: "جهاز متصل" },
-  { id: "2", title: "الأجهزة النشطة", value: "س", icon: "activity", color: C.success, sub: "يعمل الآن" },
-  { id: "3", title: "الأعطال المفتوحة", value: "س", icon: "alert-triangle", color: C.danger, sub: "طلب صيانة" },
-  { id: "4", title: "عدد المستخدمين", value: "س", icon: "users", color: C.cyan, sub: "مستخدم مسجل" },
-  { id: "5", title: "الأجهزة المعطلة", value: "س", icon: "wifi-off", color: C.warning, sub: "غير متصل" },
-  { id: "6", title: "الطلبات المعلقة", value: "س", icon: "clock", color: "#a78bfa", sub: "قيد المراجعة" },
-  { id: "7", title: "المشاريع النشطة", value: "س", icon: "layers", color: C.cyan, sub: "مشروع جارٍ" },
-  { id: "8", title: "التقارير اليومية", value: "س", icon: "file-text", color: C.success, sub: "تقرير اليوم" },
-  { id: "9", title: "التحديثات الجديدة", value: "س", icon: "refresh-cw", color: C.blue, sub: "تحديث معلق" },
+  {
+    id: "2",
+    title: "اصلاح",
+    value: "0",
+    icon: "tool",
+    color: C.warning,
+    sub: "طلبات إصلاح",
+  },
+  {
+    id: "3",
+    title: "تركيب",
+    value: "0",
+    icon: "cpu",
+    color: C.cyan,
+    sub: "طلبات تركيب",
+  },
+  {
+    id: "4",
+    title: "سحب",
+    value: "0",
+    icon: "git-branch",
+    color: C.purple,
+    sub: "طلبات سحب",
+  },
+  {
+    id: "5",
+    title: "تغيير موقع",
+    value: "0",
+    icon: "map-pin",
+    color: C.success,
+    sub: "طلبات تغيير",
+  },
+  {
+    id: "6",
+    title: "البث هوتسبوت",
+    value: "0",
+    icon: "wifi",
+    color: C.blue,
+    sub: "نقاط هوتسبوت",
+  },
+  {
+    id: "7",
+    title: "البث برودباند",
+    value: "0",
+    icon: "cast",
+    color: C.cyan,
+    sub: "خطوط برودباند",
+  },
+  {
+    id: "8",
+    title: "نقاط البيع",
+    value: "0",
+    icon: "shopping-bag",
+    color: C.success,
+    sub: "نقطة بيع",
+  },
+  {
+    id: "9",
+    title: "الانجازات",
+    value: "0",
+    icon: "award",
+    color: C.warning,
+    sub: "إنجاز مسجل",
+  },
+  {
+    id: "10",
+    title: "استهلاك الانترنت",
+    value: "0",
+    icon: "activity",
+    color: C.danger,
+    sub: "GB هذا الشهر",
+  },
 ];
 
 function DashboardCard({ card }: { card: DashCard }) {
@@ -64,13 +130,11 @@ function DashboardCard({ card }: { card: DashCard }) {
       ]}
     >
       <View style={[styles.cardIconWrap, { backgroundColor: card.color + "1a" }]}>
-        <Feather name={card.icon} size={22} color={card.color} />
+        <Feather name={card.icon} size={20} color={card.color} />
       </View>
       <Text style={[styles.cardValue, { color: card.color }]}>{card.value}</Text>
-      <Text style={styles.cardTitle}>{card.title}</Text>
-      {card.sub ? (
-        <Text style={styles.cardSub}>{card.sub}</Text>
-      ) : null}
+      <Text style={styles.cardTitle} numberOfLines={2}>{card.title}</Text>
+      <Text style={styles.cardSub} numberOfLines={1}>{card.sub}</Text>
       <View style={[styles.cardAccent, { backgroundColor: card.color }]} />
     </TouchableOpacity>
   );
@@ -91,6 +155,7 @@ export default function AdminScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: C.bg }]}>
+      {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: C.border }]}>
         <TouchableOpacity
           onPress={() => router.replace("/")}
@@ -105,17 +170,18 @@ export default function AdminScreen() {
             <View style={[styles.roleBadge, { backgroundColor: C.blue + "22", borderColor: C.blue + "55" }]}>
               <Text style={[styles.roleText, { color: C.blue }]}>مشرف</Text>
             </View>
-            <Feather name="shield" size={16} color={C.blue} style={{ marginLeft: 8 }} />
+            <Feather name="shield" size={15} color={C.blue} style={{ marginLeft: 8 }} />
           </View>
           <Text style={styles.headerName}>محمد هاشم الزبود</Text>
           <Text style={styles.headerDate}>{dateStr}</Text>
         </View>
 
         <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
-          <Feather name="user" size={22} color={C.blue} />
+          <Feather name="user" size={20} color={C.blue} />
         </View>
       </View>
 
+      {/* Status bar */}
       <View style={[styles.statusBar, { backgroundColor: C.surface, borderBottomColor: C.border }]}>
         <View style={styles.statusItem}>
           <View style={[styles.statusDot, { backgroundColor: C.success }]} />
@@ -123,18 +189,19 @@ export default function AdminScreen() {
         </View>
         <View style={styles.statusDivider} />
         <View style={styles.statusItem}>
-          <Feather name="wifi" size={13} color={C.cyan} />
+          <Feather name="wifi" size={12} color={C.cyan} />
           <Text style={[styles.statusText, { color: C.cyan, marginRight: 4 }]}>متصل</Text>
         </View>
         <View style={styles.statusDivider} />
         <View style={styles.statusItem}>
-          <Feather name="clock" size={13} color={C.textDim} />
+          <Feather name="clock" size={12} color={C.textDim} />
           <Text style={[styles.statusText, { color: C.textDim, marginRight: 4 }]}>
-            {now.getHours()}:{String(now.getMinutes()).padStart(2, "0")}
+            {String(now.getHours()).padStart(2, "0")}:{String(now.getMinutes()).padStart(2, "0")}
           </Text>
         </View>
       </View>
 
+      {/* Grid */}
       <ScrollView
         contentContainerStyle={[styles.grid, { paddingBottom: botPad + 24 }]}
         showsVerticalScrollIndicator={false}
@@ -158,9 +225,9 @@ const styles = StyleSheet.create({
     flexDirection: "row-reverse",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingBottom: 14,
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    gap: 12,
+    gap: 10,
   },
   headerCenter: {
     flex: 1,
@@ -169,7 +236,7 @@ const styles = StyleSheet.create({
   headerTitleRow: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    marginBottom: 4,
+    marginBottom: 3,
   },
   roleBadge: {
     paddingHorizontal: 10,
@@ -183,7 +250,7 @@ const styles = StyleSheet.create({
   },
   headerName: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 18,
+    fontSize: 17,
     color: "#f1f5f9",
     textAlign: "center",
   },
@@ -195,9 +262,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   avatarWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 13,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -212,7 +279,7 @@ const styles = StyleSheet.create({
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
+    paddingVertical: 7,
     paddingHorizontal: 20,
     borderBottomWidth: 1,
     gap: 12,
@@ -223,8 +290,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   statusDot: {
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
   },
   statusText: {
@@ -234,48 +301,48 @@ const styles = StyleSheet.create({
   },
   statusDivider: {
     width: 1,
-    height: 14,
+    height: 13,
     backgroundColor: "#1e3050",
   },
   grid: {
-    padding: 14,
+    padding: 12,
   },
   sectionLabel: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 15,
+    fontSize: 14,
     color: "#94a3b8",
     textAlign: "right",
-    marginBottom: 12,
+    marginBottom: 10,
     marginRight: 2,
   },
   cardsGrid: {
     flexDirection: "row-reverse",
     flexWrap: "wrap",
-    gap: 10,
+    gap: 9,
   },
   card: {
     width: "31.5%",
-    aspectRatio: 0.9,
-    borderRadius: 18,
+    aspectRatio: 0.88,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 12,
+    padding: 11,
     alignItems: "flex-end",
     justifyContent: "space-between",
     overflow: "hidden",
     position: "relative",
   },
   cardIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
   },
   cardValue: {
     fontFamily: "Inter_700Bold",
-    fontSize: 28,
+    fontSize: 26,
     textAlign: "right",
-    lineHeight: 34,
+    lineHeight: 32,
   },
   cardTitle: {
     fontFamily: "Cairo_700Bold",
@@ -286,7 +353,7 @@ const styles = StyleSheet.create({
   },
   cardSub: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 10,
+    fontSize: 9,
     color: "#475569",
     textAlign: "right",
   },
@@ -296,7 +363,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 3,
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
   },
 });
