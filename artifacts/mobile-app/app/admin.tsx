@@ -36,6 +36,7 @@ interface DashCard {
   icon: keyof typeof Feather.glyphMap;
   color: string;
   sub: string;
+  route?: string;
 }
 
 const CARDS: DashCard[] = [
@@ -54,6 +55,7 @@ const CARDS: DashCard[] = [
     icon: "cpu",
     color: C.cyan,
     sub: "طلبات تركيب",
+    route: "/installation",
   },
   {
     id: "4",
@@ -120,6 +122,7 @@ function DashboardCard({ card }: { card: DashCard }) {
       activeOpacity={0.82}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
+      onPress={() => card.route && router.push(card.route as any)}
       style={[
         styles.card,
         {
@@ -129,8 +132,13 @@ function DashboardCard({ card }: { card: DashCard }) {
         },
       ]}
     >
-      <View style={[styles.cardIconWrap, { backgroundColor: card.color + "1a" }]}>
-        <Feather name={card.icon} size={20} color={card.color} />
+      <View style={styles.cardTopRow}>
+        <View style={[styles.cardIconWrap, { backgroundColor: card.color + "1a" }]}>
+          <Feather name={card.icon} size={20} color={card.color} />
+        </View>
+        {card.route && (
+          <Feather name="chevron-left" size={13} color={card.color + "88"} />
+        )}
       </View>
       <Text style={[styles.cardValue, { color: card.color }]}>{card.value}</Text>
       <Text style={styles.cardTitle} numberOfLines={2}>{card.title}</Text>
@@ -291,6 +299,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     overflow: "hidden",
     position: "relative",
+  },
+  cardTopRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
   },
   cardIconWrap: {
     width: 38,
