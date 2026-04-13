@@ -157,27 +157,25 @@ export default function AdminScreen() {
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: C.border }]}>
+        {/* يمين — زر الخروج */}
         <TouchableOpacity
           onPress={() => router.replace("/")}
           style={styles.logoutBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Feather name="log-out" size={20} color={C.textSub} />
+          <Text style={styles.logoutLabel}>خروج</Text>
         </TouchableOpacity>
 
+        {/* وسط — العنوان والاسم */}
         <View style={styles.headerCenter}>
-          <View style={styles.headerTitleRow}>
-            <View style={[styles.roleBadge, { backgroundColor: C.blue + "22", borderColor: C.blue + "55" }]}>
-              <Text style={[styles.roleText, { color: C.blue }]}>مشرف</Text>
-            </View>
-            <Feather name="shield" size={15} color={C.blue} style={{ marginLeft: 8 }} />
-          </View>
+          <Text style={styles.headerTitle}>مسجل المشرف</Text>
           <Text style={styles.headerName}>محمد هاشم الزبود</Text>
-          <Text style={styles.headerDate}>{dateStr}</Text>
         </View>
 
+        {/* يسار — أيقونة الشخص */}
         <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
-          <Feather name="user" size={20} color={C.blue} />
+          <Feather name="user" size={22} color={C.blue} />
         </View>
       </View>
 
@@ -233,47 +231,38 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
   },
-  headerTitleRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    marginBottom: 3,
-  },
-  roleBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  roleText: {
+  headerTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 12,
+    fontSize: 13,
+    color: "#94a3b8",
+    textAlign: "center",
+    marginBottom: 2,
+    letterSpacing: 0.3,
   },
   headerName: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 17,
+    fontSize: 18,
     color: "#f1f5f9",
     textAlign: "center",
   },
-  headerDate: {
-    fontFamily: "Cairo_400Regular",
-    fontSize: 11,
-    color: "#475569",
-    textAlign: "center",
-    marginTop: 2,
-  },
   avatarWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   logoutBtn: {
-    width: 40,
-    height: 40,
     alignItems: "center",
     justifyContent: "center",
+    gap: 3,
+    minWidth: 48,
+  },
+  logoutLabel: {
+    fontFamily: "Cairo_400Regular",
+    fontSize: 10,
+    color: "#475569",
   },
   statusBar: {
     flexDirection: "row-reverse",
