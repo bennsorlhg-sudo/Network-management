@@ -29,6 +29,8 @@ export default function RootLayout() {
     Cairo_700Bold,
     Inter_400Regular,
     Inter_700Bold,
+    // تحميل خط Feather مباشرة من الأصول المحلية لدعم أندرويد
+    Feather: require("../assets/fonts/Feather.ttf"),
   });
 
   useEffect(() => {
