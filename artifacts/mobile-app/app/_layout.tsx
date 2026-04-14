@@ -1,12 +1,4 @@
-import {
-  Cairo_400Regular,
-  Cairo_700Bold,
-  useFonts,
-} from "@expo-google-fonts/cairo";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -24,12 +16,13 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
+  // تحميل جميع الخطوط من الملفات المحلية مباشرةً
+  // يحل مشكلة pnpm symlinks على الأندرويد
   const [fontsLoaded, fontError] = useFonts({
-    Cairo_400Regular,
-    Cairo_700Bold,
-    Inter_400Regular,
-    Inter_700Bold,
-    // تحميل خط Feather مباشرة من الأصول المحلية لدعم أندرويد
+    Cairo_400Regular: require("../assets/fonts/Cairo_400Regular.ttf"),
+    Cairo_700Bold: require("../assets/fonts/Cairo_700Bold.ttf"),
+    Inter_400Regular: require("../assets/fonts/Inter_400Regular.ttf"),
+    Inter_700Bold: require("../assets/fonts/Inter_700Bold.ttf"),
     Feather: require("../assets/fonts/Feather.ttf"),
   });
 
