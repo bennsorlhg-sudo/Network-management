@@ -114,18 +114,17 @@ function POSCard({
 
   function handleCall() {
     const tel = `tel:${point.ownerPhone.replace(/\s/g, "")}`;
-    Linking.canOpenURL(tel).then((ok) => {
-      if (ok) Linking.openURL(tel);
-      else Alert.alert("خطأ", "لا يمكن فتح تطبيق الاتصال");
-    });
+    Linking.openURL(tel).catch(() =>
+      Alert.alert("خطأ", "لا يمكن فتح تطبيق الاتصال")
+    );
   }
 
   function handleMap() {
     if (!point.mapsLink) return;
-    Linking.canOpenURL(point.mapsLink).then((ok) => {
-      if (ok) Linking.openURL(point.mapsLink);
-      else Alert.alert("خطأ", "الرابط غير صالح");
-    });
+    const url = point.mapsLink.trim();
+    Linking.openURL(url).catch(() =>
+      Alert.alert("خطأ", "لا يمكن فتح الرابط، تأكد من صحة رابط الخريطة")
+    );
   }
 
   function confirmDelete() {
