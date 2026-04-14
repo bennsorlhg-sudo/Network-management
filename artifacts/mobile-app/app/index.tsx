@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import FeatherIcon from "@/components/FeatherIcon";
 import * as Haptics from "expo-haptics";
 
 const COLORS = {
@@ -105,7 +105,7 @@ export default function LoginScreen() {
       <View style={[styles.header, { paddingTop: topPad + 20 }]}>
         <View style={styles.logoWrap}>
           <View style={[styles.logoCircle, { backgroundColor: COLORS.blue + "22", borderColor: COLORS.blue + "44" }]}>
-            <Feather name="wifi" size={36} color={COLORS.blue} />
+            <FeatherIcon name="wifi" size={36} color={COLORS.blue} />
           </View>
         </View>
         <Text style={[styles.appTitle, { color: COLORS.text }]}>إدارة الشبكة</Text>
@@ -152,7 +152,7 @@ export default function LoginScreen() {
                     activeOpacity={0.6}
                     style={[styles.key, { backgroundColor: COLORS.card, borderColor: COLORS.border }]}
                   >
-                    <Feather name="delete" size={22} color={COLORS.textSub} />
+                    <FeatherIcon name="delete" size={22} color={COLORS.textSub} />
                   </TouchableOpacity>
                 );
               }
@@ -172,7 +172,7 @@ export default function LoginScreen() {
       </View>
 
       <View style={[styles.hintBox, { backgroundColor: COLORS.card + "aa", borderColor: COLORS.border }]}>
-        <Feather name="info" size={13} color={COLORS.textDim} style={{ marginLeft: 6 }} />
+        <FeatherIcon name="info" size={13} color={COLORS.textDim} style={{ marginLeft: 6 }} />
         <Text style={[styles.hintText, { color: COLORS.textDim }]}>
           المشرف: <Text style={{ fontFamily: "Inter_700Bold" }}>1234</Text>
           {"   "}

@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
 import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -51,7 +51,7 @@ const INSTALL_TYPES: {
   key: InstallType;
   label: string;
   sublabel: string;
-  icon: keyof typeof Feather.glyphMap;
+  icon: FeatherIconName;
   color: string;
 }[] = [
   { key: "hotspot_indoor", label: "هوتسبوت داخلي", sublabel: "تركيب داخل المبنى", icon: "wifi", color: C.cyan },
@@ -102,7 +102,7 @@ function EmptyState({ tab }: { tab: TabKey }) {
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIconWrap}>
-        <Feather name="cpu" size={36} color={C.textDim} />
+        <FeatherIcon name="cpu" size={36} color={C.textDim} />
       </View>
       <Text style={styles.emptyText}>{msgs[tab]}</Text>
       <Text style={styles.emptyHint}>اضغط + لإضافة تذكرة تركيب جديدة</Text>
@@ -134,7 +134,7 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
           </Text>
         </View>
         <View style={[styles.typePill, { backgroundColor: ti.color + "1a" }]}>
-          <Feather name={ti.icon} size={11} color={ti.color} />
+          <FeatherIcon name={ti.icon} size={11} color={ti.color} />
           <Text style={[styles.typePillText, { color: ti.color }]}>{ti.label}</Text>
         </View>
         <Text style={styles.ticketId}>#{ticket.id}</Text>
@@ -150,28 +150,28 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
         {ticket.phone ? (
           <View style={styles.detailRow}>
             <Text style={styles.detailValue}>{ticket.phone}</Text>
-            <Feather name="phone" size={13} color={C.textDim} />
+            <FeatherIcon name="phone" size={13} color={C.textDim} />
           </View>
         ) : null}
         <View style={styles.detailRow}>
           <Text style={styles.detailValue}>{ticket.location}</Text>
-          <Feather name="map-pin" size={13} color={C.textDim} />
+          <FeatherIcon name="map-pin" size={13} color={C.textDim} />
         </View>
         {ticket.subscription ? (
           <View style={styles.detailRow}>
             <Text style={styles.detailValue}>{ticket.subscription} د.ع</Text>
-            <Feather name="credit-card" size={13} color={C.textDim} />
+            <FeatherIcon name="credit-card" size={13} color={C.textDim} />
           </View>
         ) : null}
         {ticket.mapsLink ? (
           <View style={styles.detailRow}>
             <Text style={[styles.detailValue, { color: C.blue }]} numberOfLines={1}>{ticket.mapsLink}</Text>
-            <Feather name="navigation" size={13} color={C.blue} />
+            <FeatherIcon name="navigation" size={13} color={C.blue} />
           </View>
         ) : null}
         <View style={styles.detailRow}>
           <Text style={styles.detailValue}>{ticket.date}</Text>
-          <Feather name="calendar" size={13} color={C.textDim} />
+          <FeatherIcon name="calendar" size={13} color={C.textDim} />
         </View>
       </View>
       <View style={[styles.ticketAccent, { backgroundColor: sc }]} />
@@ -194,7 +194,7 @@ function TypePickerSheet({ visible, onClose, onSelect }: {
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>اختر نوع التركيب</Text>
             <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
-              <Feather name="x" size={18} color={C.textSub} />
+              <FeatherIcon name="x" size={18} color={C.textSub} />
             </TouchableOpacity>
           </View>
           <View style={styles.typeList}>
@@ -208,13 +208,13 @@ function TypePickerSheet({ visible, onClose, onSelect }: {
                   idx < INSTALL_TYPES.length - 1 && { borderBottomWidth: 1, borderBottomColor: C.border },
                 ]}
               >
-                <Feather name="chevron-left" size={18} color={C.textDim} />
+                <FeatherIcon name="chevron-left" size={18} color={C.textDim} />
                 <View style={styles.typeRowText}>
                   <Text style={styles.typeRowLabel}>{item.label}</Text>
                   <Text style={styles.typeRowSub}>{item.sublabel}</Text>
                 </View>
                 <View style={[styles.typeRowIcon, { backgroundColor: item.color + "1a", borderColor: item.color + "33" }]}>
-                  <Feather name={item.icon} size={22} color={item.color} />
+                  <FeatherIcon name={item.icon} size={22} color={item.color} />
                 </View>
               </TouchableOpacity>
             ))}
@@ -228,7 +228,7 @@ function TypePickerSheet({ visible, onClose, onSelect }: {
 /* ─── Form Field ─── */
 function Field({ label, icon, value, onChange, placeholder, keyboardType, multiline }: {
   label: string;
-  icon: keyof typeof Feather.glyphMap;
+  icon: FeatherIconName;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -239,7 +239,7 @@ function Field({ label, icon, value, onChange, placeholder, keyboardType, multil
     <View style={styles.fieldWrap}>
       <View style={styles.fieldLabelRow}>
         <Text style={styles.fieldLabel}>{label}</Text>
-        <Feather name={icon} size={14} color={C.textDim} />
+        <FeatherIcon name={icon} size={14} color={C.textDim} />
       </View>
       <TextInput
         value={value}
@@ -309,7 +309,7 @@ function ImagePickerField({ imageUri, onPick }: {
     <View style={styles.fieldWrap}>
       <View style={styles.fieldLabelRow}>
         <Text style={styles.fieldLabel}>صورة الموقع</Text>
-        <Feather name="camera" size={14} color={C.textDim} />
+        <FeatherIcon name="camera" size={14} color={C.textDim} />
       </View>
 
       {/* Preview */}
@@ -325,7 +325,7 @@ function ImagePickerField({ imageUri, onPick }: {
           {loading ? (
             <ActivityIndicator color={C.cyan} size="large" />
           ) : (
-            <Feather name="image" size={32} color={C.textDim} />
+            <FeatherIcon name="image" size={32} color={C.textDim} />
           )}
           <Text style={styles.imageEmptyText}>
             {loading ? "جارٍ الفتح..." : "لم يتم اختيار صورة بعد"}
@@ -342,7 +342,7 @@ function ImagePickerField({ imageUri, onPick }: {
             style={[styles.imagePickerBtn, { backgroundColor: C.cyan + "18", borderColor: C.cyan + "44" }]}
             activeOpacity={0.8}
           >
-            <Feather name="camera" size={16} color={C.cyan} />
+            <FeatherIcon name="camera" size={16} color={C.cyan} />
             <Text style={[styles.imagePickerBtnText, { color: C.cyan }]}>الكاميرا</Text>
           </TouchableOpacity>
         )}
@@ -356,7 +356,7 @@ function ImagePickerField({ imageUri, onPick }: {
           ]}
           activeOpacity={0.8}
         >
-          <Feather name="image" size={16} color={C.blue} />
+          <FeatherIcon name="image" size={16} color={C.blue} />
           <Text style={[styles.imagePickerBtnText, { color: C.blue }]}>المعرض</Text>
         </TouchableOpacity>
 
@@ -366,7 +366,7 @@ function ImagePickerField({ imageUri, onPick }: {
             style={[styles.imagePickerBtn, { backgroundColor: C.danger + "18", borderColor: C.danger + "44" }]}
             activeOpacity={0.8}
           >
-            <Feather name="trash-2" size={16} color={C.danger} />
+            <FeatherIcon name="trash-2" size={16} color={C.danger} />
             <Text style={[styles.imagePickerBtnText, { color: C.danger }]}>حذف</Text>
           </TouchableOpacity>
         ) : null}
@@ -427,12 +427,12 @@ function FormSheet({ visible, type, onClose, onSave }: {
             <View style={styles.sheetHeader}>
               <View style={styles.formTitleRow}>
                 <View style={[styles.formTitleIcon, { backgroundColor: ti.color + "1a" }]}>
-                  <Feather name={ti.icon} size={16} color={ti.color} />
+                  <FeatherIcon name={ti.icon} size={16} color={ti.color} />
                 </View>
                 <Text style={styles.sheetTitle}>{ti.label}</Text>
               </View>
               <TouchableOpacity onPress={handleClose} style={styles.sheetClose}>
-                <Feather name="x" size={18} color={C.textSub} />
+                <FeatherIcon name="x" size={18} color={C.textSub} />
               </TouchableOpacity>
             </View>
 
@@ -460,7 +460,7 @@ function FormSheet({ visible, type, onClose, onSave }: {
                 style={[styles.saveBtn, { backgroundColor: ti.color }]}
                 activeOpacity={0.85}
               >
-                <Feather name="check" size={18} color="#070f1e" />
+                <FeatherIcon name="check" size={18} color="#070f1e" />
                 <Text style={styles.saveBtnText}>حفظ التذكرة</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -522,7 +522,7 @@ export default function InstallationScreen() {
           style={styles.backBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Feather name="arrow-right" size={20} color={C.textSub} />
+          <FeatherIcon name="arrow-right" size={20} color={C.textSub} />
           <Text style={styles.backLabel}>رئيسية</Text>
         </TouchableOpacity>
 
@@ -530,7 +530,7 @@ export default function InstallationScreen() {
           <View style={styles.titleRow}>
             <Text style={styles.headerTitle}>التركيب</Text>
             <View style={[styles.iconWrap, { backgroundColor: C.cyan + "1a" }]}>
-              <Feather name="cpu" size={17} color={C.cyan} />
+              <FeatherIcon name="cpu" size={17} color={C.cyan} />
             </View>
           </View>
         </View>
@@ -539,7 +539,7 @@ export default function InstallationScreen() {
           onPress={() => setPickerVisible(true)}
           style={[styles.addBtn, { backgroundColor: C.cyan + "1a", borderColor: C.cyan + "44" }]}
         >
-          <Feather name="plus" size={22} color={C.cyan} />
+          <FeatherIcon name="plus" size={22} color={C.cyan} />
         </TouchableOpacity>
       </View>
 

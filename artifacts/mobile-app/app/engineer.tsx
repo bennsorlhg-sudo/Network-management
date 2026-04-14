@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import FeatherIcon from "@/components/FeatherIcon";
 
 const C = {
   bg: "#070f1e",
@@ -50,7 +50,7 @@ export default function EngineerScreen() {
           style={styles.logoutBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Feather name="log-out" size={20} color={C.textSub} />
+          <FeatherIcon name="log-out" size={20} color={C.textSub} />
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
@@ -61,7 +61,7 @@ export default function EngineerScreen() {
         </View>
 
         <View style={[styles.avatarWrap, { backgroundColor: C.cyan + "22", borderColor: C.cyan + "44" }]}>
-          <Feather name="user" size={22} color={C.cyan} />
+          <FeatherIcon name="user" size={22} color={C.cyan} />
         </View>
       </View>
 
@@ -72,7 +72,7 @@ export default function EngineerScreen() {
         <View style={[styles.welcomeCard, { backgroundColor: C.card, borderColor: C.cyan + "44" }]}>
           <View style={styles.welcomeRow}>
             <View style={[styles.wifiBox, { backgroundColor: C.cyan + "22" }]}>
-              <Feather name="wifi" size={28} color={C.cyan} />
+              <FeatherIcon name="wifi" size={28} color={C.cyan} />
             </View>
             <View style={styles.welcomeText}>
               <Text style={styles.welcomeTitle}>مرحباً بك</Text>
@@ -94,7 +94,7 @@ export default function EngineerScreen() {
               style={[styles.actionBtn, { backgroundColor: C.card, borderColor: action.color + "44" }]}
             >
               <View style={[styles.actionIcon, { backgroundColor: action.color + "1a" }]}>
-                <Feather name={action.icon} size={26} color={action.color} />
+                <FeatherIcon name={action.icon} size={26} color={action.color} />
               </View>
               <Text style={[styles.actionLabel, { color: C.text }]}>{action.label}</Text>
               <View style={[styles.actionAccent, { backgroundColor: action.color }]} />
@@ -119,7 +119,7 @@ export default function EngineerScreen() {
               <Text style={[styles.activityTime, { color: C.textDim }]}>{item.time}</Text>
               <Text style={[styles.activityText, { color: C.text }]} numberOfLines={1}>{item.text}</Text>
               <View style={[styles.activityIcon, { backgroundColor: item.color + "22" }]}>
-                <Feather name={item.icon} size={16} color={item.color} />
+                <FeatherIcon name={item.icon} size={16} color={item.color} />
               </View>
             </View>
           ))}

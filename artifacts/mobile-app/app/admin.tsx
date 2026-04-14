@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
 
 const C = {
   bg: "#070f1e",
@@ -33,7 +33,7 @@ interface DashCard {
   id: string;
   title: string;
   value: string;
-  icon: keyof typeof Feather.glyphMap;
+  icon: FeatherIconName;
   color: string;
   sub: string;
   route?: string;
@@ -135,10 +135,10 @@ function DashboardCard({ card }: { card: DashCard }) {
     >
       <View style={styles.cardTopRow}>
         <View style={[styles.cardIconWrap, { backgroundColor: card.color + "1a" }]}>
-          <Feather name={card.icon} size={20} color={card.color} />
+          <FeatherIcon name={card.icon} size={20} color={card.color} />
         </View>
         {card.route && (
-          <Feather name="chevron-left" size={13} color={card.color + "88"} />
+          <FeatherIcon name="chevron-left" size={13} color={card.color + "88"} />
         )}
       </View>
       <Text style={[styles.cardValue, { color: card.color }]}>{card.value}</Text>
@@ -164,7 +164,7 @@ export default function AdminScreen() {
           style={styles.logoutBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Feather name="log-out" size={20} color={C.textSub} />
+          <FeatherIcon name="log-out" size={20} color={C.textSub} />
           <Text style={styles.logoutLabel}>خروج</Text>
         </TouchableOpacity>
 
@@ -176,7 +176,7 @@ export default function AdminScreen() {
 
         {/* يسار — أيقونة الشخص */}
         <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
-          <Feather name="user" size={22} color={C.blue} />
+          <FeatherIcon name="user" size={22} color={C.blue} />
         </View>
       </View>
 

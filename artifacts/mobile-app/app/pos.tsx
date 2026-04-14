@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const C = {
@@ -38,7 +38,7 @@ const STORAGE_KEY = "@pos_points_v1";
 
 type TabKey = "all" | "debt" | "cash";
 
-const TABS: { key: TabKey; label: string; icon: keyof typeof Feather.glyphMap }[] = [
+const TABS: { key: TabKey; label: string; icon: FeatherIconName }[] = [
   { key: "all",  label: "الكل",              icon: "grid"        },
   { key: "debt", label: "الذي عليه مديونية", icon: "alert-circle" },
   { key: "cash", label: "النقد",             icon: "check-circle" },
@@ -83,7 +83,7 @@ function EmptyState({ tab }: { tab: TabKey }) {
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIconWrap}>
-        <Feather name="shopping-bag" size={36} color={C.textDim} />
+        <FeatherIcon name="shopping-bag" size={36} color={C.textDim} />
       </View>
       <Text style={styles.emptyText}>{msgs[tab]}</Text>
       <Text style={styles.emptyHint}>اضغط + لإضافة نقطة بيع جديدة</Text>
@@ -112,7 +112,7 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
       {/* Top row */}
       <View style={styles.cardTop}>
         <View style={[styles.debtBadge, { backgroundColor: accentColor + "18", borderColor: accentColor + "44" }]}>
-          <Feather name={hasDebt ? "alert-circle" : "check-circle"} size={12} color={accentColor} />
+          <FeatherIcon name={hasDebt ? "alert-circle" : "check-circle"} size={12} color={accentColor} />
           <Text style={[styles.debtBadgeText, { color: accentColor }]}>
             {hasDebt ? "مديونية" : "نقد"}
           </Text>
@@ -127,20 +127,20 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
       <View style={styles.cardDetails}>
         <View style={styles.detailRow}>
           <Text style={styles.detailValue}>{point.ownerName}</Text>
-          <Feather name="user" size={13} color={C.textDim} />
+          <FeatherIcon name="user" size={13} color={C.textDim} />
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailValue}>{point.ownerPhone}</Text>
-          <Feather name="phone" size={13} color={C.textDim} />
+          <FeatherIcon name="phone" size={13} color={C.textDim} />
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailValue} numberOfLines={1}>{point.location}</Text>
-          <Feather name="map-pin" size={13} color={C.textDim} />
+          <FeatherIcon name="map-pin" size={13} color={C.textDim} />
         </View>
         {point.mapsLink ? (
           <View style={styles.detailRow}>
             <Text style={[styles.detailValue, { color: C.blue }]} numberOfLines={1}>{point.mapsLink}</Text>
-            <Feather name="navigation" size={13} color={C.blue} />
+            <FeatherIcon name="navigation" size={13} color={C.blue} />
           </View>
         ) : null}
       </View>
@@ -154,7 +154,7 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
       )}
 
       <View style={styles.cardDate}>
-        <Feather name="calendar" size={11} color={C.textDim} />
+        <FeatherIcon name="calendar" size={11} color={C.textDim} />
         <Text style={styles.cardDateText}>{point.date}</Text>
       </View>
 
@@ -166,7 +166,7 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
 /* ─── Form Field ─── */
 function Field({ label, icon, value, onChange, placeholder, keyboardType, multiline, optional }: {
   label: string;
-  icon: keyof typeof Feather.glyphMap;
+  icon: FeatherIconName;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -179,7 +179,7 @@ function Field({ label, icon, value, onChange, placeholder, keyboardType, multil
       <View style={styles.fieldLabelRow}>
         {optional && <Text style={styles.optionalTag}>اختياري</Text>}
         <Text style={styles.fieldLabel}>{label}</Text>
-        <Feather name={icon} size={14} color={C.textDim} />
+        <FeatherIcon name={icon} size={14} color={C.textDim} />
       </View>
       <TextInput
         value={value}
@@ -243,12 +243,12 @@ function AddFormSheet({ visible, onClose, onSave }: {
             <View style={styles.sheetHeader}>
               <View style={styles.formTitleRow}>
                 <View style={[styles.formTitleIcon, { backgroundColor: C.success + "1a" }]}>
-                  <Feather name="shopping-bag" size={16} color={C.success} />
+                  <FeatherIcon name="shopping-bag" size={16} color={C.success} />
                 </View>
                 <Text style={styles.sheetTitle}>إضافة نقطة بيع</Text>
               </View>
               <TouchableOpacity onPress={handleClose} style={styles.sheetClose}>
-                <Feather name="x" size={18} color={C.textSub} />
+                <FeatherIcon name="x" size={18} color={C.textSub} />
               </TouchableOpacity>
             </View>
 
@@ -265,7 +265,7 @@ function AddFormSheet({ visible, onClose, onSave }: {
                   <View style={styles.fieldLabelRow}>
                     <Text style={styles.optionalTag}>اختياري — إذا ترك فارغاً يُحفظ نقداً</Text>
                     <Text style={styles.fieldLabel}>مبلغ المديونية</Text>
-                    <Feather name="alert-circle" size={14} color={C.textDim} />
+                    <FeatherIcon name="alert-circle" size={14} color={C.textDim} />
                   </View>
                   <TextInput
                     value={debtStr}
@@ -278,12 +278,12 @@ function AddFormSheet({ visible, onClose, onSave }: {
                   />
                   {debtStr && parseFloat(debtStr) > 0 ? (
                     <View style={[styles.debtPreview, { backgroundColor: C.danger + "10", borderColor: C.danger + "33" }]}>
-                      <Feather name="alert-circle" size={13} color={C.danger} />
+                      <FeatherIcon name="alert-circle" size={13} color={C.danger} />
                       <Text style={[styles.debtPreviewText, { color: C.danger }]}>سيُحفظ كمديونية: {formatDebt(parseFloat(debtStr))}</Text>
                     </View>
                   ) : (
                     <View style={[styles.debtPreview, { backgroundColor: C.success + "10", borderColor: C.success + "33" }]}>
-                      <Feather name="check-circle" size={13} color={C.success} />
+                      <FeatherIcon name="check-circle" size={13} color={C.success} />
                       <Text style={[styles.debtPreviewText, { color: C.success }]}>سيُحفظ في النقد</Text>
                     </View>
                   )}
@@ -291,7 +291,7 @@ function AddFormSheet({ visible, onClose, onSave }: {
               </View>
 
               <TouchableOpacity onPress={handleSave} style={styles.saveBtn} activeOpacity={0.85}>
-                <Feather name="check" size={18} color="#070f1e" />
+                <FeatherIcon name="check" size={18} color="#070f1e" />
                 <Text style={styles.saveBtnText}>حفظ نقطة البيع</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -371,7 +371,7 @@ export default function POSScreen() {
           style={styles.backBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Feather name="arrow-right" size={20} color={C.textSub} />
+          <FeatherIcon name="arrow-right" size={20} color={C.textSub} />
           <Text style={styles.backLabel}>رئيسية</Text>
         </TouchableOpacity>
 
@@ -379,7 +379,7 @@ export default function POSScreen() {
           <View style={styles.titleRow}>
             <Text style={styles.headerTitle}>نقاط البيع</Text>
             <View style={[styles.iconWrap, { backgroundColor: C.success + "1a" }]}>
-              <Feather name="shopping-bag" size={17} color={C.success} />
+              <FeatherIcon name="shopping-bag" size={17} color={C.success} />
             </View>
           </View>
         </View>
@@ -388,7 +388,7 @@ export default function POSScreen() {
           onPress={() => setFormVisible(true)}
           style={[styles.addBtn, { backgroundColor: C.success + "1a", borderColor: C.success + "44" }]}
         >
-          <Feather name="plus" size={22} color={C.success} />
+          <FeatherIcon name="plus" size={22} color={C.success} />
         </TouchableOpacity>
       </View>
 
