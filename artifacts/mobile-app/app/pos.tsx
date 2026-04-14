@@ -1,5 +1,5 @@
 import { ROW } from "@/constants/rtl";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -13,11 +13,13 @@ import {
   KeyboardAvoidingView,
   Alert,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Clipboard from "expo-clipboard";
 
 const C = {
   bg: "#070f1e",
@@ -40,7 +42,7 @@ const STORAGE_KEY = "@pos_points_v1";
 type TabKey = "all" | "debt" | "cash";
 
 const TABS: { key: TabKey; label: string; icon: FeatherIconName }[] = [
-  { key: "all",  label: "الكل",              icon: "grid"        },
+  { key: "all",  label: "الكل",              icon: "grid"         },
   { key: "debt", label: "الذي عليه مديونية", icon: "alert-circle" },
   { key: "cash", label: "النقد",             icon: "check-circle" },
 ];
@@ -69,9 +71,14 @@ async function savePoints(points: POSPoint[]) {
 
 /* ─── helpers ─── */
 function isDebt(p: POSPoint) { return p.debt > 0; }
+function formatDebt(n: number) { return n.toLocaleString("ar-IQ") + " د.ع"; }
 
-function formatDebt(n: number) {
-  return n.toLocaleString("ar-IQ") + " د.ع";
+/* ─── Copy helper ─── */
+async function copyText(text: string, label: string) {
+  try {
+    await Clipboard.setStringAsync(text);
+    Alert.alert("تم النسخ", `تم نسخ ${label} بنجاح ✓`, [{ text: "حسناً" }]);
+  } catch {}
 }
 
 /* ─── Empty State ─── */
@@ -93,23 +100,47 @@ function EmptyState({ tab }: { tab: TabKey }) {
 }
 
 /* ─── POS Card ─── */
-function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
-  const [pressed, setPressed] = useState(false);
+function POSCard({
+  point,
+  onDelete,
+  onEdit,
+}: {
+  point: POSPoint;
+  onDelete: () => void;
+  onEdit: () => void;
+}) {
   const hasDebt = isDebt(point);
   const accentColor = hasDebt ? C.danger : C.success;
 
+  function handleCall() {
+    const tel = `tel:${point.ownerPhone.replace(/\s/g, "")}`;
+    Linking.canOpenURL(tel).then((ok) => {
+      if (ok) Linking.openURL(tel);
+      else Alert.alert("خطأ", "لا يمكن فتح تطبيق الاتصال");
+    });
+  }
+
+  function handleMap() {
+    if (!point.mapsLink) return;
+    Linking.canOpenURL(point.mapsLink).then((ok) => {
+      if (ok) Linking.openURL(point.mapsLink);
+      else Alert.alert("خطأ", "الرابط غير صالح");
+    });
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      "حذف نقطة البيع",
+      `هل تريد حذف "${point.posName}"؟`,
+      [
+        { text: "إلغاء", style: "cancel" },
+        { text: "حذف", style: "destructive", onPress: onDelete },
+      ]
+    );
+  }
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      onPress={onPress}
-      style={[styles.posCard, {
-        backgroundColor: pressed ? C.surface : C.card,
-        borderColor: accentColor + "44",
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      }]}
-    >
+    <View style={[styles.posCard, { borderColor: accentColor + "44" }]}>
       {/* Top row */}
       <View style={styles.cardTop}>
         <View style={[styles.debtBadge, { backgroundColor: accentColor + "18", borderColor: accentColor + "44" }]}>
@@ -126,24 +157,41 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
 
       {/* Details */}
       <View style={styles.cardDetails}>
+        {/* Owner name */}
         <View style={styles.detailRow}>
           <Text style={styles.detailValue}>{point.ownerName}</Text>
           <FeatherIcon name="user" size={13} color={C.textDim} />
         </View>
+
+        {/* Phone + copy */}
         <View style={styles.detailRow}>
-          <Text style={styles.detailValue}>{point.ownerPhone}</Text>
+          <View style={styles.detailWithCopy}>
+            <TouchableOpacity
+              onPress={() => copyText(point.ownerPhone, "رقم الجوال")}
+              style={styles.copyBtn}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            >
+              <FeatherIcon name="copy" size={12} color={C.blue} />
+            </TouchableOpacity>
+            <Text style={[styles.detailValue, { color: C.text }]}>{point.ownerPhone}</Text>
+          </View>
           <FeatherIcon name="phone" size={13} color={C.textDim} />
         </View>
+
+        {/* Location + copy */}
         <View style={styles.detailRow}>
-          <Text style={styles.detailValue} numberOfLines={1}>{point.location}</Text>
+          <View style={styles.detailWithCopy}>
+            <TouchableOpacity
+              onPress={() => copyText(point.location, "وصف الموقع")}
+              style={styles.copyBtn}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            >
+              <FeatherIcon name="copy" size={12} color={C.blue} />
+            </TouchableOpacity>
+            <Text style={[styles.detailValue, { flex: 1 }]} numberOfLines={2}>{point.location}</Text>
+          </View>
           <FeatherIcon name="map-pin" size={13} color={C.textDim} />
         </View>
-        {point.mapsLink ? (
-          <View style={styles.detailRow}>
-            <Text style={[styles.detailValue, { color: C.blue }]} numberOfLines={1}>{point.mapsLink}</Text>
-            <FeatherIcon name="navigation" size={13} color={C.blue} />
-          </View>
-        ) : null}
       </View>
 
       {/* Debt amount */}
@@ -154,13 +202,59 @@ function POSCard({ point, onPress }: { point: POSPoint; onPress: () => void }) {
         </View>
       )}
 
+      {/* Date */}
       <View style={styles.cardDate}>
         <FeatherIcon name="calendar" size={11} color={C.textDim} />
         <Text style={styles.cardDateText}>{point.date}</Text>
       </View>
 
+      {/* ─── Action Buttons ─── */}
+      <View style={styles.actionRow}>
+        {/* حذف */}
+        <TouchableOpacity
+          onPress={confirmDelete}
+          style={[styles.actionBtn, { backgroundColor: C.danger + "18", borderColor: C.danger + "44" }]}
+          activeOpacity={0.75}
+        >
+          <FeatherIcon name="trash-2" size={15} color={C.danger} />
+          <Text style={[styles.actionLabel, { color: C.danger }]}>حذف</Text>
+        </TouchableOpacity>
+
+        {/* تعديل */}
+        <TouchableOpacity
+          onPress={onEdit}
+          style={[styles.actionBtn, { backgroundColor: C.blue + "18", borderColor: C.blue + "44" }]}
+          activeOpacity={0.75}
+        >
+          <FeatherIcon name="edit-2" size={15} color={C.blue} />
+          <Text style={[styles.actionLabel, { color: C.blue }]}>تعديل</Text>
+        </TouchableOpacity>
+
+        {/* اتصال */}
+        <TouchableOpacity
+          onPress={handleCall}
+          style={[styles.actionBtn, { backgroundColor: C.success + "18", borderColor: C.success + "44" }]}
+          activeOpacity={0.75}
+        >
+          <FeatherIcon name="phone-call" size={15} color={C.success} />
+          <Text style={[styles.actionLabel, { color: C.success }]}>اتصال</Text>
+        </TouchableOpacity>
+
+        {/* خريطة — يظهر فقط إذا كان هناك رابط */}
+        {!!point.mapsLink && (
+          <TouchableOpacity
+            onPress={handleMap}
+            style={[styles.actionBtn, { backgroundColor: C.cyan + "18", borderColor: C.cyan + "44" }]}
+            activeOpacity={0.75}
+          >
+            <FeatherIcon name="map" size={15} color={C.cyan} />
+            <Text style={[styles.actionLabel, { color: C.cyan }]}>خريطة</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
       <View style={[styles.cardAccent, { backgroundColor: accentColor }]} />
-    </TouchableOpacity>
+    </View>
   );
 }
 
@@ -215,19 +309,14 @@ function AddFormSheet({ visible, onClose, onSave }: {
   const [mapsLink, setMapsLink]     = useState("");
   const [debtStr, setDebtStr]       = useState("");
 
-  function reset() {
-    setPosName(""); setOwnerName(""); setOwnerPhone("");
-    setLocation(""); setMapsLink(""); setDebtStr("");
-  }
-
+  function reset() { setPosName(""); setOwnerName(""); setOwnerPhone(""); setLocation(""); setMapsLink(""); setDebtStr(""); }
   function handleClose() { reset(); onClose(); }
 
   function handleSave() {
-    if (!posName.trim())    { Alert.alert("تنبيه", "يرجى إدخال اسم نقطة البيع");  return; }
+    if (!posName.trim())    { Alert.alert("تنبيه", "يرجى إدخال اسم نقطة البيع");   return; }
     if (!ownerName.trim())  { Alert.alert("تنبيه", "يرجى إدخال اسم صاحب النقطة"); return; }
     if (!ownerPhone.trim()) { Alert.alert("تنبيه", "يرجى إدخال رقم الجوال");       return; }
     if (!location.trim())   { Alert.alert("تنبيه", "يرجى إدخال وصف الموقع");       return; }
-
     const debt = parseFloat(debtStr.replace(/,/g, "")) || 0;
     onSave({ posName: posName.trim(), ownerName: ownerName.trim(), ownerPhone: ownerPhone.trim(), location: location.trim(), mapsLink: mapsLink.trim(), debt });
     reset();
@@ -239,8 +328,6 @@ function AddFormSheet({ visible, onClose, onSave }: {
         <Pressable style={styles.overlay} onPress={handleClose}>
           <Pressable style={[styles.formSheet, { paddingBottom: botPad + 8 }]}>
             <View style={styles.sheetHandle} />
-
-            {/* Header */}
             <View style={styles.sheetHeader}>
               <View style={styles.formTitleRow}>
                 <View style={[styles.formTitleIcon, { backgroundColor: C.success + "1a" }]}>
@@ -252,7 +339,6 @@ function AddFormSheet({ visible, onClose, onSave }: {
                 <FeatherIcon name="x" size={18} color={C.textSub} />
               </TouchableOpacity>
             </View>
-
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.formFields}>
                 <Field label="اسم نقطة البيع"    icon="shopping-bag" value={posName}    onChange={setPosName}    placeholder="أدخل اسم نقطة البيع" />
@@ -260,8 +346,6 @@ function AddFormSheet({ visible, onClose, onSave }: {
                 <Field label="رقم الجوال"         icon="phone"        value={ownerPhone} onChange={setOwnerPhone} placeholder="07x xxxx xxxx" keyboardType="phone-pad" />
                 <Field label="وصف الموقع"         icon="map-pin"      value={location}   onChange={setLocation}   placeholder="أدخل وصف الموقع" multiline />
                 <Field label="رابط خرائط الموقع" icon="navigation"   value={mapsLink}   onChange={setMapsLink}   placeholder="https://maps.google.com/..." keyboardType="url" optional />
-
-                {/* Debt section */}
                 <View style={styles.fieldWrap}>
                   <View style={styles.fieldLabelRow}>
                     <Text style={styles.optionalTag}>اختياري — إذا ترك فارغاً يُحفظ نقداً</Text>
@@ -290,10 +374,111 @@ function AddFormSheet({ visible, onClose, onSave }: {
                   )}
                 </View>
               </View>
-
               <TouchableOpacity onPress={handleSave} style={styles.saveBtn} activeOpacity={0.85}>
                 <FeatherIcon name="check" size={18} color="#070f1e" />
                 <Text style={styles.saveBtnText}>حفظ نقطة البيع</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/* ─── Edit Form Sheet ─── */
+function EditFormSheet({ visible, point, onClose, onSave }: {
+  visible: boolean;
+  point: POSPoint | null;
+  onClose: () => void;
+  onSave: (updated: POSPoint) => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const botPad = Platform.OS === "web" ? 24 : insets.bottom;
+
+  const [posName, setPosName]       = useState("");
+  const [ownerName, setOwnerName]   = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
+  const [location, setLocation]     = useState("");
+  const [mapsLink, setMapsLink]     = useState("");
+  const [debtStr, setDebtStr]       = useState("");
+
+  useEffect(() => {
+    if (point) {
+      setPosName(point.posName);
+      setOwnerName(point.ownerName);
+      setOwnerPhone(point.ownerPhone);
+      setLocation(point.location);
+      setMapsLink(point.mapsLink);
+      setDebtStr(point.debt > 0 ? String(point.debt) : "");
+    }
+  }, [point]);
+
+  function handleSave() {
+    if (!posName.trim())    { Alert.alert("تنبيه", "يرجى إدخال اسم نقطة البيع");   return; }
+    if (!ownerName.trim())  { Alert.alert("تنبيه", "يرجى إدخال اسم صاحب النقطة"); return; }
+    if (!ownerPhone.trim()) { Alert.alert("تنبيه", "يرجى إدخال رقم الجوال");       return; }
+    if (!location.trim())   { Alert.alert("تنبيه", "يرجى إدخال وصف الموقع");       return; }
+    if (!point) return;
+    const debt = parseFloat(debtStr.replace(/,/g, "")) || 0;
+    onSave({ ...point, posName: posName.trim(), ownerName: ownerName.trim(), ownerPhone: ownerPhone.trim(), location: location.trim(), mapsLink: mapsLink.trim(), debt });
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Pressable style={styles.overlay} onPress={onClose}>
+          <Pressable style={[styles.formSheet, { paddingBottom: botPad + 8 }]}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHeader}>
+              <View style={styles.formTitleRow}>
+                <View style={[styles.formTitleIcon, { backgroundColor: C.blue + "1a" }]}>
+                  <FeatherIcon name="edit-2" size={16} color={C.blue} />
+                </View>
+                <Text style={styles.sheetTitle}>تعديل نقطة البيع</Text>
+              </View>
+              <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
+                <FeatherIcon name="x" size={18} color={C.textSub} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <View style={styles.formFields}>
+                <Field label="اسم نقطة البيع"    icon="shopping-bag" value={posName}    onChange={setPosName} />
+                <Field label="اسم صاحب النقطة"   icon="user"         value={ownerName}  onChange={setOwnerName} />
+                <Field label="رقم الجوال"         icon="phone"        value={ownerPhone} onChange={setOwnerPhone} keyboardType="phone-pad" />
+                <Field label="وصف الموقع"         icon="map-pin"      value={location}   onChange={setLocation}   multiline />
+                <Field label="رابط خرائط الموقع" icon="navigation"   value={mapsLink}   onChange={setMapsLink}   keyboardType="url" optional />
+                <View style={styles.fieldWrap}>
+                  <View style={styles.fieldLabelRow}>
+                    <Text style={styles.optionalTag}>اختياري</Text>
+                    <Text style={styles.fieldLabel}>مبلغ المديونية</Text>
+                    <FeatherIcon name="alert-circle" size={14} color={C.textDim} />
+                  </View>
+                  <TextInput
+                    value={debtStr}
+                    onChangeText={setDebtStr}
+                    placeholder="0"
+                    placeholderTextColor={C.textDim}
+                    keyboardType="numeric"
+                    textAlign="right"
+                    style={[styles.fieldInput, !debtStr && { borderColor: C.border }, debtStr && parseFloat(debtStr) > 0 && { borderColor: C.danger + "66" }]}
+                  />
+                  {debtStr && parseFloat(debtStr) > 0 ? (
+                    <View style={[styles.debtPreview, { backgroundColor: C.danger + "10", borderColor: C.danger + "33" }]}>
+                      <FeatherIcon name="alert-circle" size={13} color={C.danger} />
+                      <Text style={[styles.debtPreviewText, { color: C.danger }]}>مديونية: {formatDebt(parseFloat(debtStr))}</Text>
+                    </View>
+                  ) : (
+                    <View style={[styles.debtPreview, { backgroundColor: C.success + "10", borderColor: C.success + "33" }]}>
+                      <FeatherIcon name="check-circle" size={13} color={C.success} />
+                      <Text style={[styles.debtPreviewText, { color: C.success }]}>سيُحفظ في النقد</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+              <TouchableOpacity onPress={handleSave} style={[styles.saveBtn, { backgroundColor: C.blue }]} activeOpacity={0.85}>
+                <FeatherIcon name="check" size={18} color="#fff" />
+                <Text style={[styles.saveBtnText, { color: "#fff" }]}>حفظ التعديلات</Text>
               </TouchableOpacity>
             </ScrollView>
           </Pressable>
@@ -308,7 +493,6 @@ function SummaryBar({ points }: { points: POSPoint[] }) {
   const debtPoints = points.filter(isDebt);
   const cashPoints = points.filter((p) => !isDebt(p));
   const totalDebt  = debtPoints.reduce((s, p) => s + p.debt, 0);
-
   return (
     <View style={[styles.summaryBar, { backgroundColor: C.surface, borderBottomColor: C.border }]}>
       <View style={styles.summaryItem}>
@@ -335,10 +519,11 @@ export default function POSScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const [activeTab, setActiveTab]   = useState<TabKey>("all");
+  const [activeTab, setActiveTab]     = useState<TabKey>("all");
   const [formVisible, setFormVisible] = useState(false);
-  const [points, setPoints]         = useState<POSPoint[]>([]);
-  const [loading, setLoading]       = useState(true);
+  const [points, setPoints]           = useState<POSPoint[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [editingPoint, setEditingPoint] = useState<POSPoint | null>(null);
 
   useEffect(() => {
     loadPoints().then((data) => { setPoints(data); setLoading(false); });
@@ -361,6 +546,19 @@ export default function POSScreen() {
     await savePoints(updated);
     setFormVisible(false);
     setActiveTab("all");
+  }
+
+  async function handleDelete(id: string) {
+    const updated = points.filter((p) => p.id !== id);
+    setPoints(updated);
+    await savePoints(updated);
+  }
+
+  async function handleEditSave(updated: POSPoint) {
+    const newList = points.map((p) => (p.id === updated.id ? updated : p));
+    setPoints(newList);
+    await savePoints(newList);
+    setEditingPoint(null);
   }
 
   return (
@@ -436,7 +634,12 @@ export default function POSScreen() {
             <EmptyState tab={activeTab} />
           ) : (
             filtered.map((p) => (
-              <POSCard key={p.id} point={p} onPress={() => {}} />
+              <POSCard
+                key={p.id}
+                point={p}
+                onDelete={() => handleDelete(p.id)}
+                onEdit={() => setEditingPoint(p)}
+              />
             ))
           )}
         </ScrollView>
@@ -446,6 +649,13 @@ export default function POSScreen() {
         visible={formVisible}
         onClose={() => setFormVisible(false)}
         onSave={handleSave}
+      />
+
+      <EditFormSheet
+        visible={!!editingPoint}
+        point={editingPoint}
+        onClose={() => setEditingPoint(null)}
+        onSave={handleEditSave}
       />
     </View>
   );
@@ -489,20 +699,28 @@ const styles = StyleSheet.create({
   content: { padding: 14 },
 
   /* POS Card */
-  posCard: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10, position: "relative", overflow: "hidden" },
+  posCard: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10, position: "relative", overflow: "hidden", backgroundColor: "#131f33" },
   cardTop: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   debtBadge: { flexDirection: ROW, alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
   debtBadgeText: { fontFamily: "Cairo_700Bold", fontSize: 11 },
   cardId: { fontFamily: "Inter_400Regular", fontSize: 12, color: "#475569" },
   posName: { fontFamily: "Cairo_700Bold", fontSize: 17, color: "#f1f5f9", textAlign: "right", marginBottom: 10 },
-  cardDetails: { gap: 6, marginBottom: 10 },
-  detailRow: { flexDirection: ROW, alignItems: "center", gap: 8 },
-  detailValue: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8", flex: 1, textAlign: "right" },
+  cardDetails: { gap: 7, marginBottom: 10 },
+  detailRow: { flexDirection: ROW, alignItems: "flex-start", gap: 8 },
+  detailValue: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8", textAlign: "right" },
+  detailWithCopy: { flex: 1, flexDirection: ROW, alignItems: "center", gap: 6, justifyContent: "flex-end" },
+  copyBtn: { padding: 3, borderRadius: 5, backgroundColor: "#1e3050" },
   debtRow: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
   debtLabel: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8" },
   debtAmount: { fontFamily: "Inter_700Bold", fontSize: 16 },
-  cardDate: { flexDirection: ROW, alignItems: "center", gap: 5 },
+  cardDate: { flexDirection: ROW, alignItems: "center", gap: 5, marginBottom: 10 },
   cardDateText: { fontFamily: "Cairo_400Regular", fontSize: 11, color: "#475569" },
+
+  /* Action Buttons */
+  actionRow: { flexDirection: ROW, gap: 7, marginTop: 4 },
+  actionBtn: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", paddingVertical: 8, borderRadius: 10, borderWidth: 1, gap: 3 },
+  actionLabel: { fontFamily: "Cairo_700Bold", fontSize: 10 },
+
   cardAccent: { position: "absolute", bottom: 0, left: 0, right: 0, height: 3, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
 
   /* Modal */
