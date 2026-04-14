@@ -121,9 +121,12 @@ function POSCard({
 
   function handleMap() {
     if (!point.mapsLink) return;
-    const url = point.mapsLink.trim();
+    const raw = point.mapsLink.trim();
+    const url = raw.startsWith("http://") || raw.startsWith("https://")
+      ? raw
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
     Linking.openURL(url).catch(() =>
-      Alert.alert("خطأ", "لا يمكن فتح الرابط، تأكد من صحة رابط الخريطة")
+      Alert.alert("خطأ", "لا يمكن فتح الخريطة")
     );
   }
 
