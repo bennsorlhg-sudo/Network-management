@@ -159,7 +159,18 @@ export default function AdminScreen() {
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: C.border }]}>
-        {/* يمين — زر الخروج */}
+        {/* يمين — أيقونة الشخص (أول عنصر = يظهر على اليمين مع row-reverse) */}
+        <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
+          <FeatherIcon name="user" size={22} color={C.blue} />
+        </View>
+
+        {/* وسط — العنوان والاسم */}
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>مسجل المشرف</Text>
+          <Text style={styles.headerName}>محمد هاشم الزبود</Text>
+        </View>
+
+        {/* يسار — زر الخروج (آخر عنصر = يظهر على اليسار مع row-reverse) */}
         <TouchableOpacity
           onPress={() => router.replace("/")}
           style={styles.logoutBtn}
@@ -168,17 +179,6 @@ export default function AdminScreen() {
           <FeatherIcon name="log-out" size={20} color={C.textSub} />
           <Text style={styles.logoutLabel}>خروج</Text>
         </TouchableOpacity>
-
-        {/* وسط — العنوان والاسم */}
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>مسجل المشرف</Text>
-          <Text style={styles.headerName}>محمد هاشم الزبود</Text>
-        </View>
-
-        {/* يسار — أيقونة الشخص */}
-        <View style={[styles.avatarWrap, { backgroundColor: C.blue + "22", borderColor: C.blue + "44" }]}>
-          <FeatherIcon name="user" size={22} color={C.blue} />
-        </View>
       </View>
 
       {/* Grid */}

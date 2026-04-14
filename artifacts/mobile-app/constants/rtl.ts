@@ -1,16 +1,6 @@
-import { I18nManager } from "react-native";
-
 /**
- * مساعد RTL للتعامل مع اتجاه الصفوف بشكل صحيح على الأندرويد والويب
- *
- * المشكلة: على الأندرويد مع I18nManager.isRTL=true:
- *   - "row"         = يسار→يمين بشكل تلقائي (RTL صحيح)
- *   - "row-reverse" = يعكس RTL فيصبح LTR (خطأ!)
- *
- * الحل: استخدم ROW بدلاً من "row-reverse" في جميع الشاشات
+ * RTL constants - always use row-reverse for consistent RTL visual
+ * DO NOT use I18nManager.forceRTL (causes double-reverse on Android)
  */
-export const ROW: "row" | "row-reverse" =
-  I18nManager.isRTL ? "row" : "row-reverse";
-
-/** اتجاه النص دائماً من اليمين */
-export const TEXT_ALIGN: "right" | "left" = "right";
+export const ROW = "row-reverse" as const;
+export const TEXT_ALIGN = "right" as const;

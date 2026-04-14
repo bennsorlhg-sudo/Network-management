@@ -46,13 +46,10 @@ export default function EngineerScreen() {
   return (
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: C.border }]}>
-        <TouchableOpacity
-          onPress={() => router.replace("/")}
-          style={styles.logoutBtn}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <FeatherIcon name="log-out" size={20} color={C.textSub} />
-        </TouchableOpacity>
+        {/* يمين — أيقونة الشخص */}
+        <View style={[styles.avatarWrap, { backgroundColor: C.cyan + "22", borderColor: C.cyan + "44" }]}>
+          <FeatherIcon name="user" size={22} color={C.cyan} />
+        </View>
 
         <View style={styles.headerCenter}>
           <View style={[styles.roleBadge, { backgroundColor: C.cyan + "22", borderColor: C.cyan + "55" }]}>
@@ -61,9 +58,14 @@ export default function EngineerScreen() {
           <Text style={styles.headerName}>لوحة المهندس</Text>
         </View>
 
-        <View style={[styles.avatarWrap, { backgroundColor: C.cyan + "22", borderColor: C.cyan + "44" }]}>
-          <FeatherIcon name="user" size={22} color={C.cyan} />
-        </View>
+        {/* يسار — زر الخروج */}
+        <TouchableOpacity
+          onPress={() => router.replace("/")}
+          style={styles.logoutBtn}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <FeatherIcon name="log-out" size={20} color={C.textSub} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView

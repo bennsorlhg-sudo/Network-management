@@ -3,17 +3,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
-import { I18nManager, Platform } from "react-native";
+import { I18nManager } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
-// تفعيل RTL لدعم العربية
-I18nManager.allowRTL(true);
-// على الأندرويد نفرض RTL دائماً — يتطلب إعادة تشغيل مرة واحدة فقط
-if (Platform.OS === "android" && !I18nManager.isRTL) {
-  I18nManager.forceRTL(true);
+// إلغاء forceRTL تماماً — نستخدم row-reverse في الأكواد فقط
+// forceRTL يسبب عكس مضاعف على الأندرويد ويجعل الاتجاه LTR
+if (I18nManager.isRTL) {
+  I18nManager.forceRTL(false);
 }
+I18nManager.allowRTL(false);
 
 SplashScreen.preventAutoHideAsync();
 
