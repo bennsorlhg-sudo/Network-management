@@ -122,9 +122,17 @@ function POSCard({
   function handleMap() {
     if (!point.mapsLink) return;
     const raw = point.mapsLink.trim();
-    const url = raw.startsWith("http://") || raw.startsWith("https://")
-      ? raw
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
+
+    let url: string;
+    if (raw.startsWith("http://") || raw.startsWith("https://")) {
+      url = raw;
+    } else {
+      // Plus Code أو عنوان نصي — نحوّله لدبوس في Google Maps
+      // نستخدم /maps/place/ لأنه يضع دبوساً محدداً بدلاً من قائمة بحث
+      const encoded = encodeURIComponent(raw);
+      url = `https://www.google.com/maps/place/${encoded}`;
+    }
+
     Linking.openURL(url).catch(() =>
       Alert.alert("خطأ", "لا يمكن فتح الخريطة")
     );
