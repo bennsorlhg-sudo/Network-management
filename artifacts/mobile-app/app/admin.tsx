@@ -96,6 +96,7 @@ const CARDS: DashCard[] = [
     icon: "shopping-bag",
     color: C.success,
     sub: "نقطة بيع",
+    route: "/pos",
   },
   {
     id: "9",
