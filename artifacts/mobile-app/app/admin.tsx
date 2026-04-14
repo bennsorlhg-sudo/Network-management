@@ -1,5 +1,5 @@
 import { ROW } from "@/constants/rtl";
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -8,9 +8,10 @@ import {
   TouchableOpacity,
   Platform,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const C = {
   bg: "#070f1e",
@@ -155,6 +156,31 @@ export default function AdminScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
+  const [posCount, setPosCount]             = useState(0);
+  const [installCount, setInstallCount]     = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      async function loadCounts() {
+        try {
+          const posRaw   = await AsyncStorage.getItem("@pos_points_v1");
+          const instRaw  = await AsyncStorage.getItem("@installation_tickets_v1");
+          const posArr   = posRaw  ? JSON.parse(posRaw)  : [];
+          const instArr  = instRaw ? JSON.parse(instRaw) : [];
+          setPosCount(Array.isArray(posArr) ? posArr.length : 0);
+          setInstallCount(Array.isArray(instArr) ? instArr.length : 0);
+        } catch {}
+      }
+      loadCounts();
+    }, [])
+  );
+
+  const dynamicCards = CARDS.map((card) => {
+    if (card.id === "8") return { ...card, value: String(posCount),     sub: posCount === 1 ? "نقطة بيع" : "نقاط بيع" };
+    if (card.id === "3") return { ...card, value: String(installCount), sub: installCount === 1 ? "طلب تركيب" : "طلبات تركيب" };
+    return card;
+  });
+
   return (
     <View style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
@@ -188,7 +214,7 @@ export default function AdminScreen() {
       >
         <Text style={styles.sectionLabel}>لوحة التحكم الرئيسية</Text>
         <View style={styles.cardsGrid}>
-          {CARDS.map((card) => (
+          {dynamicCards.map((card) => (
             <DashboardCard key={card.id} card={card} />
           ))}
         </View>
