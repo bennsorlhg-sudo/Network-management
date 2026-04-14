@@ -1,3 +1,4 @@
+import { ROW } from "@/constants/rtl";
 import React, { useState } from "react";
 import {
   View,
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     paddingHorizontal: 16,
     paddingBottom: 12,
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
     color: "#475569",
   },
   statusBar: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 7,
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statusItem: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     gap: 5,
   },
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
     marginRight: 2,
   },
   cardsGrid: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     flexWrap: "wrap",
     gap: 9,
   },
@@ -302,7 +303,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   cardTopRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",

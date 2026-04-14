@@ -1,3 +1,4 @@
+import { ROW } from "@/constants/rtl";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -602,17 +603,17 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
 
-  header: { flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
+  header: { flexDirection: ROW, alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
   headerCenter: { flex: 1, alignItems: "center" },
-  titleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  titleRow: { flexDirection: ROW, alignItems: "center", gap: 8 },
   headerTitle: { fontFamily: "Cairo_700Bold", fontSize: 20, color: "#f1f5f9" },
   iconWrap: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   backBtn: { alignItems: "center", justifyContent: "center", gap: 3, minWidth: 52 },
   backLabel: { fontFamily: "Cairo_400Regular", fontSize: 10, color: "#475569" },
   addBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 
-  tabsBar: { flexDirection: "row-reverse", borderBottomWidth: 1 },
-  tab: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", paddingVertical: 12, gap: 6, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  tabsBar: { flexDirection: ROW, borderBottomWidth: 1 },
+  tab: { flex: 1, flexDirection: ROW, alignItems: "center", justifyContent: "center", paddingVertical: 12, gap: 6, borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabLabel: { fontFamily: "Cairo_700Bold", fontSize: 13, color: "#475569" },
   tabBadge: { paddingHorizontal: 7, paddingVertical: 1, borderRadius: 10 },
   tabBadgeText: { fontFamily: "Inter_700Bold", fontSize: 11 },
@@ -625,17 +626,17 @@ const styles = StyleSheet.create({
   content: { padding: 14 },
 
   ticketCard: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10, position: "relative", overflow: "hidden" },
-  ticketTop: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 8, gap: 6 },
-  statusBadge: { flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1 },
+  ticketTop: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", marginBottom: 8, gap: 6 },
+  statusBadge: { flexDirection: ROW, alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   statusText: { fontFamily: "Cairo_700Bold", fontSize: 11 },
-  typePill: { flexDirection: "row-reverse", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  typePill: { flexDirection: ROW, alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   typePillText: { fontFamily: "Cairo_400Regular", fontSize: 10 },
   ticketId: { fontFamily: "Inter_400Regular", fontSize: 12, color: "#475569" },
   ticketClient: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#f1f5f9", textAlign: "right", marginBottom: 8 },
   ticketImage: { width: "100%", height: 140, borderRadius: 10, marginBottom: 10 },
   ticketDetails: { gap: 6 },
-  detailRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  detailRow: { flexDirection: ROW, alignItems: "center", gap: 8 },
   detailValue: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8", flex: 1, textAlign: "right" },
   ticketAccent: { position: "absolute", bottom: 0, left: 0, right: 0, height: 3, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
 
@@ -643,23 +644,23 @@ const styles = StyleSheet.create({
 
   sheet: { backgroundColor: "#0f1c2e", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "#1e3050", paddingTop: 12, paddingHorizontal: 16 },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#1e3050", alignSelf: "center", marginBottom: 16 },
-  sheetHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+  sheetHeader: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
   sheetTitle: { fontFamily: "Cairo_700Bold", fontSize: 18, color: "#f1f5f9" },
   sheetClose: { width: 34, height: 34, borderRadius: 10, backgroundColor: "#131f33", alignItems: "center", justifyContent: "center" },
   typeList: { backgroundColor: "#131f33", borderRadius: 16, borderWidth: 1, borderColor: "#1e3050", overflow: "hidden", marginBottom: 8 },
-  typeRow: { flexDirection: "row-reverse", alignItems: "center", paddingVertical: 16, paddingHorizontal: 14, gap: 12 },
+  typeRow: { flexDirection: ROW, alignItems: "center", paddingVertical: 16, paddingHorizontal: 14, gap: 12 },
   typeRowIcon: { width: 50, height: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   typeRowText: { flex: 1, alignItems: "flex-end" },
   typeRowLabel: { fontFamily: "Cairo_700Bold", fontSize: 15, color: "#f1f5f9", textAlign: "right" },
   typeRowSub: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#475569", textAlign: "right", marginTop: 2 },
 
   formSheet: { backgroundColor: "#0f1c2e", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "#1e3050", paddingTop: 12, paddingHorizontal: 16, maxHeight: "92%" },
-  formTitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
+  formTitleRow: { flexDirection: ROW, alignItems: "center", gap: 10 },
   formTitleIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   formFields: { gap: 14, marginBottom: 20 },
 
   fieldWrap: { gap: 7 },
-  fieldLabelRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  fieldLabelRow: { flexDirection: ROW, alignItems: "center", gap: 6 },
   fieldLabel: { fontFamily: "Cairo_700Bold", fontSize: 13, color: "#94a3b8", textAlign: "right", flex: 1 },
   fieldInput: {
     backgroundColor: "#131f33",
@@ -681,10 +682,10 @@ const styles = StyleSheet.create({
   imageOverlay: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "rgba(7,15,30,0.6)", paddingVertical: 6, alignItems: "center" },
   imageOverlayText: { fontFamily: "Cairo_700Bold", fontSize: 12, color: "#10b981" },
 
-  imagePickerBtns: { flexDirection: "row-reverse", gap: 10 },
-  imagePickerBtn: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 11, borderRadius: 12, borderWidth: 1 },
+  imagePickerBtns: { flexDirection: ROW, gap: 10 },
+  imagePickerBtn: { flex: 1, flexDirection: ROW, alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 11, borderRadius: 12, borderWidth: 1 },
   imagePickerBtnText: { fontFamily: "Cairo_700Bold", fontSize: 13 },
 
-  saveBtn: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14, marginBottom: 8 },
+  saveBtn: { flexDirection: ROW, alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14, marginBottom: 8 },
   saveBtnText: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#070f1e" },
 });

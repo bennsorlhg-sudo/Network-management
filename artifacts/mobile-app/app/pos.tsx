@@ -1,3 +1,4 @@
+import { ROW } from "@/constants/rtl";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -455,9 +456,9 @@ const styles = StyleSheet.create({
   loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
 
   /* Header */
-  header: { flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
+  header: { flexDirection: ROW, alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, gap: 10 },
   headerCenter: { flex: 1, alignItems: "center" },
-  titleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  titleRow: { flexDirection: ROW, alignItems: "center", gap: 8 },
   headerTitle: { fontFamily: "Cairo_700Bold", fontSize: 20, color: "#f1f5f9" },
   iconWrap: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   backBtn: { alignItems: "center", justifyContent: "center", gap: 3, minWidth: 52 },
@@ -465,15 +466,15 @@ const styles = StyleSheet.create({
   addBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 
   /* Summary */
-  summaryBar: { flexDirection: "row-reverse", borderBottomWidth: 1, paddingVertical: 10, paddingHorizontal: 20 },
+  summaryBar: { flexDirection: ROW, borderBottomWidth: 1, paddingVertical: 10, paddingHorizontal: 20 },
   summaryItem: { flex: 1, alignItems: "center", gap: 2 },
   summaryDivider: { width: 1, backgroundColor: "#1e3050", marginVertical: 4 },
   summaryValue: { fontFamily: "Inter_700Bold", fontSize: 16 },
   summaryLabel: { fontFamily: "Cairo_400Regular", fontSize: 11, color: "#475569" },
 
   /* Tabs */
-  tabsBar: { flexDirection: "row-reverse", borderBottomWidth: 1 },
-  tab: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", paddingVertical: 11, gap: 5, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  tabsBar: { flexDirection: ROW, borderBottomWidth: 1 },
+  tab: { flex: 1, flexDirection: ROW, alignItems: "center", justifyContent: "center", paddingVertical: 11, gap: 5, borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabLabel: { fontFamily: "Cairo_700Bold", fontSize: 12, color: "#475569" },
   tabBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 10 },
   tabBadgeText: { fontFamily: "Inter_700Bold", fontSize: 11 },
@@ -489,18 +490,18 @@ const styles = StyleSheet.create({
 
   /* POS Card */
   posCard: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10, position: "relative", overflow: "hidden" },
-  cardTop: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  debtBadge: { flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
+  cardTop: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  debtBadge: { flexDirection: ROW, alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
   debtBadgeText: { fontFamily: "Cairo_700Bold", fontSize: 11 },
   cardId: { fontFamily: "Inter_400Regular", fontSize: 12, color: "#475569" },
   posName: { fontFamily: "Cairo_700Bold", fontSize: 17, color: "#f1f5f9", textAlign: "right", marginBottom: 10 },
   cardDetails: { gap: 6, marginBottom: 10 },
-  detailRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  detailRow: { flexDirection: ROW, alignItems: "center", gap: 8 },
   detailValue: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8", flex: 1, textAlign: "right" },
-  debtRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
+  debtRow: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
   debtLabel: { fontFamily: "Cairo_400Regular", fontSize: 12, color: "#94a3b8" },
   debtAmount: { fontFamily: "Inter_700Bold", fontSize: 16 },
-  cardDate: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
+  cardDate: { flexDirection: ROW, alignItems: "center", gap: 5 },
   cardDateText: { fontFamily: "Cairo_400Regular", fontSize: 11, color: "#475569" },
   cardAccent: { position: "absolute", bottom: 0, left: 0, right: 0, height: 3, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
 
@@ -508,23 +509,23 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   formSheet: { backgroundColor: "#0f1c2e", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "#1e3050", paddingTop: 12, paddingHorizontal: 16, maxHeight: "94%" },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#1e3050", alignSelf: "center", marginBottom: 16 },
-  sheetHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+  sheetHeader: { flexDirection: ROW, alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
   sheetTitle: { fontFamily: "Cairo_700Bold", fontSize: 18, color: "#f1f5f9" },
   sheetClose: { width: 34, height: 34, borderRadius: 10, backgroundColor: "#131f33", alignItems: "center", justifyContent: "center" },
-  formTitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
+  formTitleRow: { flexDirection: ROW, alignItems: "center", gap: 10 },
   formTitleIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   formFields: { gap: 14, marginBottom: 20 },
 
   /* Fields */
   fieldWrap: { gap: 7 },
-  fieldLabelRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  fieldLabelRow: { flexDirection: ROW, alignItems: "center", gap: 6 },
   fieldLabel: { fontFamily: "Cairo_700Bold", fontSize: 13, color: "#94a3b8", textAlign: "right", flex: 1 },
   optionalTag: { fontFamily: "Cairo_400Regular", fontSize: 10, color: "#475569", backgroundColor: "#131f33", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   fieldInput: { backgroundColor: "#131f33", borderWidth: 1, borderColor: "#1e3050", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontFamily: "Cairo_400Regular", fontSize: 14, color: "#f1f5f9", textAlign: "right" },
-  debtPreview: { flexDirection: "row-reverse", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  debtPreview: { flexDirection: ROW, alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   debtPreviewText: { fontFamily: "Cairo_700Bold", fontSize: 12 },
 
   /* Save */
-  saveBtn: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14, marginBottom: 8, backgroundColor: "#10b981" },
+  saveBtn: { flexDirection: ROW, alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14, marginBottom: 8, backgroundColor: "#10b981" },
   saveBtnText: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#070f1e" },
 });

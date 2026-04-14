@@ -1,3 +1,4 @@
+import { ROW } from "@/constants/rtl";
 import React from "react";
 import {
   View,
@@ -132,7 +133,7 @@ export default function EngineerScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     paddingHorizontal: 16,
     paddingBottom: 14,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
     borderRightColor: "#22d3ee",
   },
   welcomeRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     gap: 14,
   },
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   statusRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     gap: 6,
     marginTop: 4,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   actionsGrid: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     flexWrap: "wrap",
     gap: 10,
   },
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   activityRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     padding: 14,
     gap: 10,

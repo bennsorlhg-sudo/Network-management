@@ -1,3 +1,4 @@
+import { ROW } from "@/constants/rtl";
 import React, { useState, useRef } from "react";
 import {
   View,
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   dotsRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     gap: 18,
     marginVertical: 8,
   },
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   keyRow: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     gap: 10,
   },
   key: {
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
   },
   hintBox: {
-    flexDirection: "row-reverse",
+    flexDirection: ROW,
     alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 10,
