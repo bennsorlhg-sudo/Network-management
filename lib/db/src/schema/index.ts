@@ -7,3 +7,4 @@ export * from "./daily_reports";
 export * from "./notifications";
 export * from "./maintenance_logs";
 export * from "./service_categories";
+export * from "./pos_points";

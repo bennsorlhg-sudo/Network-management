@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+
 const C = {
   bg: "#070f1e",
   surface: "#0f1c2e",
@@ -163,11 +165,15 @@ export default function AdminScreen() {
     useCallback(() => {
       async function loadCounts() {
         try {
-          const posRaw   = await AsyncStorage.getItem("@pos_points_v1");
-          const instRaw  = await AsyncStorage.getItem("@installation_tickets_v1");
-          const posArr   = posRaw  ? JSON.parse(posRaw)  : [];
-          const instArr  = instRaw ? JSON.parse(instRaw) : [];
-          setPosCount(Array.isArray(posArr) ? posArr.length : 0);
+          const res = await fetch(`${API_BASE}/pos`);
+          if (res.ok) {
+            const arr = await res.json();
+            setPosCount(Array.isArray(arr) ? arr.length : 0);
+          }
+        } catch {}
+        try {
+          const instRaw = await AsyncStorage.getItem("@installation_tickets_v1");
+          const instArr = instRaw ? JSON.parse(instRaw) : [];
           setInstallCount(Array.isArray(instArr) ? instArr.length : 0);
         } catch {}
       }

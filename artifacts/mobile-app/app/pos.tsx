@@ -18,7 +18,6 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FeatherIcon, { FeatherIconName } from "@/components/FeatherIcon";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
 
 const C = {
@@ -37,7 +36,7 @@ const C = {
   purple: "#a78bfa",
 };
 
-const STORAGE_KEY = "@pos_points_v1";
+const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 type TabKey = "all" | "debt" | "cash";
 
@@ -58,15 +57,58 @@ interface POSPoint {
   date: string;
 }
 
-/* ─── Storage ─── */
-async function loadPoints(): Promise<POSPoint[]> {
-  try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
+/* ─── API helpers ─── */
+function dbToPoint(r: any): POSPoint {
+  const d = r.createdAt ? new Date(r.createdAt) : new Date();
+  return {
+    id:         String(r.id),
+    posName:    r.posName    ?? r.pos_name    ?? "",
+    ownerName:  r.ownerName  ?? r.owner_name  ?? "",
+    ownerPhone: r.ownerPhone ?? r.owner_phone ?? "",
+    location:   r.location   ?? "",
+    mapsLink:   r.mapsLink   ?? r.maps_link   ?? "",
+    debt:       Number(r.debt) || 0,
+    date:       d.toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" }),
+  };
 }
-async function savePoints(points: POSPoint[]) {
-  try { await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(points)); } catch {}
+
+async function fetchPoints(): Promise<POSPoint[]> {
+  const res = await fetch(`${API_BASE}/pos`);
+  if (!res.ok) throw new Error("fetch failed");
+  const data = await res.json();
+  return (data as any[]).map(dbToPoint).reverse();
+}
+
+async function apiCreate(data: Omit<POSPoint, "id" | "date">): Promise<POSPoint> {
+  const res = await fetch(`${API_BASE}/pos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("create failed");
+  return dbToPoint(await res.json());
+}
+
+async function apiUpdate(point: POSPoint): Promise<POSPoint> {
+  const res = await fetch(`${API_BASE}/pos/${point.id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      posName:    point.posName,
+      ownerName:  point.ownerName,
+      ownerPhone: point.ownerPhone,
+      location:   point.location,
+      mapsLink:   point.mapsLink,
+      debt:       point.debt,
+    }),
+  });
+  if (!res.ok) throw new Error("update failed");
+  return dbToPoint(await res.json());
+}
+
+async function apiDelete(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/pos/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error("delete failed");
 }
 
 /* ─── helpers ─── */
@@ -536,7 +578,9 @@ export default function POSScreen() {
   const [editingPoint, setEditingPoint] = useState<POSPoint | null>(null);
 
   useEffect(() => {
-    loadPoints().then((data) => { setPoints(data); setLoading(false); });
+    fetchPoints()
+      .then((data) => { setPoints(data); setLoading(false); })
+      .catch(() => { setLoading(false); Alert.alert("تنبيه", "تعذّر الاتصال بالخادم"); });
   }, []);
 
   const filtered =
@@ -545,30 +589,34 @@ export default function POSScreen() {
                            points.filter((p) => !isDebt(p));
 
   async function handleSave(data: Omit<POSPoint, "id" | "date">) {
-    const now = new Date();
-    const newPoint: POSPoint = {
-      ...data,
-      id: String(Date.now()).slice(-6),
-      date: now.toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" }),
-    };
-    const updated = [newPoint, ...points];
-    setPoints(updated);
-    await savePoints(updated);
-    setFormVisible(false);
-    setActiveTab("all");
+    try {
+      const newPoint = await apiCreate(data);
+      setPoints((prev) => [newPoint, ...prev]);
+      setFormVisible(false);
+      setActiveTab("all");
+    } catch {
+      Alert.alert("خطأ", "فشل في حفظ النقطة، تحقق من الاتصال");
+    }
   }
 
   async function handleDelete(id: string) {
-    const updated = points.filter((p) => p.id !== id);
-    setPoints(updated);
-    await savePoints(updated);
+    setPoints((prev) => prev.filter((p) => p.id !== id));
+    try {
+      await apiDelete(id);
+    } catch {
+      fetchPoints().then(setPoints).catch(() => {});
+      Alert.alert("خطأ", "فشل في الحذف");
+    }
   }
 
   async function handleEditSave(updated: POSPoint) {
-    const newList = points.map((p) => (p.id === updated.id ? updated : p));
-    setPoints(newList);
-    await savePoints(newList);
-    setEditingPoint(null);
+    try {
+      const saved = await apiUpdate(updated);
+      setPoints((prev) => prev.map((p) => (p.id === saved.id ? saved : p)));
+      setEditingPoint(null);
+    } catch {
+      Alert.alert("خطأ", "فشل في حفظ التعديلات");
+    }
   }
 
   return (

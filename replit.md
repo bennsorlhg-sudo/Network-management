@@ -16,6 +16,7 @@ pnpm workspace monorepo — تطبيق إدارة الشبكة للموبايل 
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 - **Mobile**: Expo (React Native) — RTL Arabic, Cairo + Inter fonts, Dark theme
+- **Data storage**: POS points stored in PostgreSQL (shared across all devices); installation tickets still in AsyncStorage locally
 
 ## Key Commands
 
